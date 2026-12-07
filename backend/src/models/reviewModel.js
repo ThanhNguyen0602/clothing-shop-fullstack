@@ -10,9 +10,11 @@ const list = async (db, productId, page, limit) => {
   const [stats] = await db.execute(`SELECT COUNT(*) AS count,
     COALESCE(AVG(rating), 0) AS average FROM reviews
     WHERE product_id = ? AND status = 'VISIBLE'`, [productId]);
-  const [rows] = await db.execute(`SELECT id, rating, title, content, created_at,
-    updated_at FROM reviews WHERE product_id = ? AND status = 'VISIBLE'
-    ORDER BY id DESC LIMIT ? OFFSET ?`,
+  const [rows] = await db.execute(`SELECT r.id, r.rating, r.title, r.content, r.created_at,
+    r.updated_at, u.full_name AS user_name
+    FROM reviews r JOIN users u ON u.id = r.user_id
+    WHERE r.product_id = ? AND r.status = 'VISIBLE'
+    ORDER BY r.id DESC LIMIT ? OFFSET ?`,
     [productId, String(limit + 1), String((page - 1) * limit)]);
 
   return { items: rows.slice(0, limit), summary: stats[0],
@@ -24,6 +26,17 @@ const purchase = async (db, itemId, userId, productId) => {
     FROM order_items oi JOIN orders o ON o.id = oi.order_id
     WHERE oi.id = ? AND o.user_id = ? AND oi.product_id = ? FOR UPDATE`,
     [itemId, userId, productId]);
+
+  return rows[0];
+};
+
+const purchaseInOrder = async (db, orderId, userId, productId) => {
+  const [rows] = await db.execute(`SELECT oi.id, o.order_status
+    FROM order_items oi JOIN orders o ON o.id = oi.order_id
+    LEFT JOIN reviews r ON r.order_item_id = oi.id
+    WHERE oi.order_id = ? AND o.user_id = ? AND oi.product_id = ?
+    ORDER BY r.id IS NULL DESC, oi.id LIMIT 1 FOR UPDATE`,
+    [orderId, userId, productId]);
 
   return rows[0];
 };
@@ -74,14 +87,17 @@ const moderate = async (db, id, status, reason) => {
 };
 
 const management = async (db, page, limit) => {
-  const [rows] = await db.execute(`SELECT id, user_id, product_id, order_item_id,
-    rating, title, content, status, moderation_reason, created_at
-    FROM reviews ORDER BY id DESC LIMIT ? OFFSET ?`,
+  const [rows] = await db.execute(`SELECT r.id, r.user_id, u.full_name AS user_name,
+    r.product_id, p.name AS product_name, r.order_item_id,
+    r.rating, r.title, r.content, r.status, r.moderation_reason, r.created_at
+    FROM reviews r JOIN users u ON u.id = r.user_id
+    JOIN products p ON p.id = r.product_id
+    ORDER BY r.id DESC LIMIT ? OFFSET ?`,
     [String(limit + 1), String((page - 1) * limit)]);
 
   return { items: rows.slice(0, limit),
     pagination: { page, limit, has_next: rows.length > limit } };
 };
 
-module.exports = { publicProduct, list, purchase, existing, insert,
+module.exports = { publicProduct, list, purchase, purchaseInOrder, existing, insert,
   lock, update, dependencies, remove, moderate, management };

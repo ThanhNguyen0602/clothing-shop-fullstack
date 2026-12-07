@@ -1,5 +1,16 @@
 const { fail, parseId } = require("./catalogHelpers");
 
+// Cot thong ke front-end hien tren the san pham: diem/so danh gia hien, so luong da ban
+// (tinh theo don COMPLETED, giong cach xep best_selling).
+const STATS_COLUMNS = `
+  (SELECT COALESCE(AVG(r.rating), 0) FROM reviews r
+    WHERE r.product_id = p.id AND r.status = 'VISIBLE') AS avg_rating,
+  (SELECT COUNT(*) FROM reviews r
+    WHERE r.product_id = p.id AND r.status = 'VISIBLE') AS review_count,
+  (SELECT COALESCE(SUM(oi.quantity), 0) FROM order_items oi
+    JOIN orders o ON o.id = oi.order_id
+    WHERE oi.product_id = p.id AND o.order_status = 'COMPLETED') AS sold_count`;
+
 const SORTS = Object.freeze({
   newest: "p.created_at DESC, p.id DESC",
   price_asc: "p.sale_price ASC, p.id ASC",
@@ -10,6 +21,12 @@ const SORTS = Object.freeze({
   best_selling: `(SELECT COALESCE(SUM(oi.quantity), 0) FROM order_items oi
     JOIN orders o ON o.id = oi.order_id
     WHERE oi.product_id = p.id AND o.order_status = 'COMPLETED') DESC,
+    p.created_at DESC, p.id DESC`,
+  // Diem trung binh danh gia hien; bang diem thi san pham nhieu danh gia hon dung truoc.
+  best_rated: `(SELECT COALESCE(AVG(r.rating), 0) FROM reviews r
+    WHERE r.product_id = p.id AND r.status = 'VISIBLE') DESC,
+    (SELECT COUNT(*) FROM reviews r
+    WHERE r.product_id = p.id AND r.status = 'VISIBLE') DESC,
     p.created_at DESC, p.id DESC`,
 });
 
@@ -36,7 +53,7 @@ const positive = (value, fallback, max, key) => {
 };
 
 const price = (value, key) => {
-  if (value === undefined) return undefined;
+  if (value === undefined || value === "") return undefined;
 
   if (!/^(0|[1-9]\d{0,12})(\.\d{1,2})?$/.test(value)) {
     fail(400, `${key} phải là số không âm, tối đa 13 số nguyên và 2 số lẻ`);
@@ -51,16 +68,30 @@ const cents = (value) => {
   return BigInt(whole) * 100n + BigInt(decimal.padEnd(2, "0"));
 };
 
+// Front-end gui inStock=true / onSale=true; van nhan 0/1 nhu truoc.
 const flag = (value, key) => {
-  if (value === undefined) return undefined;
+  if (value === undefined || value === "") return undefined;
 
-  if (!["0", "1"].includes(value)) fail(400, `${key} chỉ nhận 0 hoặc 1`);
+  if (!["0", "1", "true", "false"].includes(value)) {
+    fail(400, `${key} chỉ nhận true/false hoặc 0/1`);
+  }
 
-  return value === "1";
+  return value === "1" || value === "true";
+};
+
+// category: mot id hoac danh sach "1,2,5" (trang nhom hang Ao/Quan/Phu kien).
+const categoryList = (value) => {
+  if (value === undefined || value === "") return undefined;
+
+  const ids = value.split(",").map((item) => item.trim()).filter(Boolean);
+
+  if (!ids.length || ids.length > 50) fail(400, "category không hợp lệ");
+
+  return [...new Set(ids.map(parseId))];
 };
 
 const parseProductQuery = (query) => {
-  const allowed = ["search", "category", "brand", "minPrice", "maxPrice",
+  const allowed = ["search", "q", "category", "brand", "minPrice", "maxPrice",
     "inStock", "onSale", "sort", "page", "limit"];
 
   if (Object.keys(query).some((key) => !allowed.includes(key))) {
@@ -68,7 +99,7 @@ const parseProductQuery = (query) => {
   }
 
   const values = Object.fromEntries(allowed.map((key) => [key, read(query, key)]));
-  const search = (values.search ?? "").trim();
+  const search = (values.q ?? values.search ?? "").trim();
 
   if ([...search].length > 100) fail(400, "search tối đa 100 ký tự");
 
@@ -90,11 +121,11 @@ const parseProductQuery = (query) => {
   return {
     search, sort, minPrice, maxPrice, page, limit,
     offset: (page - 1) * limit,
-    category: values.category === undefined ? undefined : parseId(values.category),
-    brand: values.brand === undefined ? undefined : parseId(values.brand),
+    categories: categoryList(values.category),
+    brand: values.brand === undefined || values.brand === "" ? undefined : parseId(values.brand),
     inStock: flag(values.inStock, "inStock"),
     onSale: flag(values.onSale, "onSale")
   };
 };
 
-module.exports = { SORTS, parseProductQuery };
+module.exports = { SORTS, STATS_COLUMNS, parseProductQuery };

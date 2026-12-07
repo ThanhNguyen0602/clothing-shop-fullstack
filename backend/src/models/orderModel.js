@@ -4,13 +4,14 @@ const variants = require("./variantModel");
 const insert = async (db, userId, body, totals, paymentId, code, status) => {
   const [result] = await db.execute(`INSERT INTO orders
     (order_code, user_id, recipient_name, recipient_phone, shipping_address,
-     shipping_method_id, subtotal, shipping_fee, discount_amount, total_amount,
+     shipping_method_id, coupon_id, subtotal, shipping_fee, discount_amount, total_amount,
      payment_method_id, payment_status, order_status, note)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 'UNPAID',
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'UNPAID',
       ?, ?)`,
     [code, userId, body.recipient_name, body.recipient_phone,
-      body.shipping_address, body.shipping_method_id, totals.subtotal,
-      totals.shipping_fee, totals.total_amount, paymentId, status, body.note]);
+      body.shipping_address, body.shipping_method_id, body.coupon_id ?? null, totals.subtotal,
+      totals.shipping_fee, totals.discount_amount ?? "0.00", totals.total_amount, paymentId,
+      status, body.note]);
 
   return result.insertId;
 };
@@ -43,23 +44,31 @@ const beginHistory = async (db, orderId, userId, status) => {
 };
 
 const list = async (userId, page, limit) => {
-  const [rows] = await pool.execute(`SELECT id, order_code, subtotal,
-    shipping_fee, discount_amount, total_amount, payment_status,
-    order_status, created_at FROM orders WHERE user_id = ?
-    ORDER BY id DESC LIMIT ? OFFSET ?`,
+  const [rows] = await pool.execute(`SELECT o.id, o.order_code, o.subtotal,
+    o.shipping_fee, o.discount_amount, o.total_amount, o.payment_status,
+    pm.code AS payment_method, o.order_status, o.cancel_request_status, o.created_at
+    FROM orders o JOIN payment_methods pm ON pm.id = o.payment_method_id
+    WHERE o.user_id = ?
+    ORDER BY o.id DESC LIMIT ? OFFSET ?`,
     [userId, String(limit + 1), String((page - 1) * limit)]);
 
   return { items: rows.slice(0, limit),
     pagination: { page, limit, has_next: rows.length > limit } };
 };
 
+// userId = null: Manager/Admin xem don bat ky.
 const detail = async (db, userId, id) => {
-  const [rows] = await db.execute(`SELECT o.id, o.order_code, o.recipient_name,
+  const owner = userId === null ? "" : "AND o.user_id = ?";
+  const [rows] = await db.execute(`SELECT o.id, o.order_code, o.user_id, u.email,
+    u.full_name AS customer_name, o.recipient_name,
     o.recipient_phone, o.shipping_address, o.shipping_method_id, o.payment_method_id,
     pm.code AS payment_method, o.subtotal, o.shipping_fee, o.discount_amount,
-    o.total_amount, o.order_status, o.payment_status, o.note, o.cancel_reason, o.created_at
+    o.total_amount, o.order_status, o.payment_status, o.note, o.cancel_reason,
+    o.cancel_request_status, o.cancel_request_reason, o.coupon_id,
+    ${userId === null ? "o.internal_note," : ""} o.created_at
     FROM orders o JOIN payment_methods pm ON pm.id = o.payment_method_id
-    WHERE o.id = ? AND o.user_id = ?`, [id, userId]);
+    JOIN users u ON u.id = o.user_id
+    WHERE o.id = ? ${owner}`, userId === null ? [id] : [id, userId]);
 
   if (!rows[0]) return null;
 

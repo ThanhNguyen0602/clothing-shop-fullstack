@@ -3,9 +3,12 @@ const brands = require("../models/brandModel");
 const products = require("../models/productModel");
 const variants = require("../models/variantModel");
 const images = require("../models/productImageModel");
-const { removeUnusedFiles } = require("./productImageService");
+const fs = require("fs");
+const imageService = require("./productImageService");
+const { removeUnusedFiles } = imageService;
 const withTransaction = require("../utils/withTransaction");
 const { fail } = require("../utils/catalogHelpers");
+const { slugify, uniqueValue } = require("../utils/slugify");
 
 const listPublic = () => products.list();
 
@@ -105,5 +108,53 @@ const changeStatus = async (id, value) => withTransaction(async (db) => {
   return products.find(id, true, db);
 });
 
-module.exports = { listPublic, listManagement, detail, save, changeStatus,
+// Luu tu form front-end (productFormBody). Tao moi thi server tu sinh slug + SKU tu ten.
+// file: anh tai len kem form (neu co) -> them vao bo suu tap va dat lam anh chinh.
+const saveForm = async (data, id = null, file = null, origin = "") => {
+  let productId;
+
+  try {
+    productId = await withTransaction(async (db) => {
+      if (id !== null && !await products.lock(id, db)) fail(404, "Không tìm thấy sản phẩm");
+
+      if (!await categories.find(data.category_id, db)) fail(400, "Danh mục không tồn tại");
+
+      const brand = data.brand ? await brands.findOrCreateByName(db, data.brand) : null;
+
+      if (brand && brand.status !== "ACTIVE") fail(400, "Thương hiệu đang ngừng hoạt động");
+
+      const { brand: brandName, ...rest } = data;
+      const info = { ...rest, brand_id: brand?.id ?? null };
+
+      if (id !== null) {
+        await products.updateInfo(id, info, db);
+        // San pham co bien the: ton kho = tong ton kho bien the.
+        await variants.syncProductStock(db, id);
+
+        return id;
+      }
+
+      const slug = await uniqueValue(slugify(data.name, 255),
+        (value) => products.identityTaken(db, "slug", value), 255);
+      const sku = await uniqueValue(`TV-${slugify(data.name, 40).toUpperCase()}`,
+        (value) => products.identityTaken(db, "sku", value), 50);
+
+      return products.insertInfo({ ...info, slug, sku }, db);
+    });
+  } catch (error) {
+    if (file) await fs.promises.unlink(file.path).catch(() => {});
+    throw error;
+  }
+
+  if (file) {
+    const item = await imageService.add(productId, file, origin);
+    const newest = item.images.reduce((a, b) => (a.id > b.id ? a : b));
+
+    if (!newest.is_primary) await imageService.setPrimary(productId, newest.id);
+  }
+
+  return products.find(productId, true);
+};
+
+module.exports = { listPublic, listManagement, detail, save, saveForm, changeStatus,
   addVariant, updateVariant, removeVariant };

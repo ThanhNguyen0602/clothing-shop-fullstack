@@ -1,4 +1,4 @@
-const { SORTS } = require("../utils/productQuery");
+const { SORTS, STATS_COLUMNS } = require("../utils/productQuery");
 
 const escapeLike = (value) => value.replace(/[!%_]/g, (char) => `!${char}`);
 
@@ -12,9 +12,9 @@ const buildWhere = (query) => {
     params.push(pattern, pattern);
   }
 
-  if (query.category !== undefined) {
-    conditions.push("p.category_id = ?");
-    params.push(query.category);
+  if (query.categories?.length) {
+    conditions.push(`p.category_id IN (${query.categories.map(() => "?").join(", ")})`);
+    params.push(...query.categories);
   }
 
   if (query.brand !== undefined) {
@@ -59,8 +59,8 @@ const search = async (db, query) => {
   const [rows] = await db.execute(
     `SELECT p.id, p.category_id, c.name AS category_name,
        p.brand_id, b.name AS brand_name, p.sku, p.name, p.slug,
-       p.original_price, p.sale_price, p.stock_quantity,
-       p.thumbnail, p.status, p.created_at
+       p.short_description, p.original_price, p.sale_price, p.stock_quantity,
+       p.thumbnail, p.status, p.created_at, ${STATS_COLUMNS}
      ${from} WHERE ${where}
      ORDER BY ${orderBy} LIMIT ? OFFSET ?`,
     [...params, String(query.limit), String(query.offset)]

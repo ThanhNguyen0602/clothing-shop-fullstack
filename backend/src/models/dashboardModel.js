@@ -1,3 +1,5 @@
+const { orderStatus } = require("../utils/presenters");
+
 const one = async (db, sql, params = []) => {
   const [rows] = await db.execute(sql, params);
 
@@ -24,12 +26,26 @@ const stats = async (db, lowStock) => {
     FROM products WHERE status = 'ACTIVE' AND stock_quantity <= ?
     ORDER BY stock_quantity, id LIMIT 10`, [lowStock]);
 
+  // Front-end gop theo trang thai cua no (2 trang thai "cho" cua CSDL = "pending").
+  const grouped = new Map();
+
+  for (const row of statuses) {
+    const key = orderStatus(row.order_status);
+    grouped.set(key, (grouped.get(key) || 0) + Number(row.total));
+  }
+
+  const top = topProducts.map((row) => ({ ...row, sold: Number(row.sold) }));
+
   return {
     total_orders: Number(orders.total), revenue: orders.revenue,
     total_products: Number(products.total), low_stock: Number(products.low),
     total_customers: Number(customers.total), low_stock_threshold: lowStock,
-    statuses: statuses.map((row) => ({ order_status: row.order_status, total: Number(row.total) })),
-    top_products: topProducts.map((row) => ({ ...row, sold: Number(row.sold) })),
+    statuses: [...grouped].map(([status, total]) => ({ status, total }))
+      .sort((a, b) => b.total - a.total),
+    order_statuses: statuses.map((row) => ({ order_status: row.order_status,
+      total: Number(row.total) })),
+    topProducts: top,
+    top_products: top,
     low_stock_items: lowStockItems
   };
 };

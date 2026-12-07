@@ -67,6 +67,20 @@ Base URL: `http://localhost:3000`. Body và response dạng JSON.
 | POST   | /api/management/orders/:id/simulate-payment | Manager/Admin (chỉ khi bật mô phỏng)           |
 | GET    | /api/management/reviews                     | Manager/Admin                                  |
 | PATCH  | /api/management/reviews/:id/status          | Manager/Admin                                  |
+| POST   | /api/auth/refresh                           | Guest (có refresh token)                       |
+| POST   | /api/auth/forgot-password                   | Guest                                          |
+| POST   | /api/auth/reset-password                    | Guest (có token đặt lại)                       |
+| POST   | /api/coupons/validate                       | Customer                                       |
+| GET    | /api/management/coupons                     | Manager/Admin                                  |
+| POST   | /api/management/coupons                     | Manager/Admin                                  |
+| PUT    | /api/management/coupons/:id                 | Manager/Admin                                  |
+| DELETE | /api/management/coupons/:id                 | Manager/Admin                                  |
+| POST   | /api/orders/:id/refund-request              | Customer sở hữu                                |
+| PATCH  | /api/management/orders/:id/cancel-request   | Manager/Admin                                  |
+| PATCH  | /api/management/orders/:id/refund           | Manager/Admin                                  |
+| PATCH  | /api/management/orders/:id/note             | Manager/Admin                                  |
+| PATCH  | /api/admin/users/:id/password               | Admin                                          |
+| GET    | /api/admin/audit-logs                       | Admin                                          |
 
 ## Xác thực (buổi 03)
 
@@ -513,3 +527,54 @@ npm run seed:catalog && npm run seed:search
 
 Script xóa sản phẩm thuộc danh mục công nghệ cùng ảnh, biến thể, dòng giỏ, đánh giá và **đơn hàng thử nghiệm có chứa
 các sản phẩm đó** (hàng thời trang chung đơn được hoàn kho), rồi xóa các danh mục công nghệ đã trống.
+
+## Bảo mật và hoàn thiện (bổ sung)
+
+Chạy `npm run migrate` (trong `backend/`) để tạo bảng `auth_tokens` và các cột `orders.cancel_request_*`.
+
+### Bảo mật chung
+
+- `helmet` thêm các header bảo mật (X-Frame-Options, X-Content-Type-Options, CSP...), tắt `X-Powered-By`.
+- Giới hạn tần suất theo IP: 10 lần đăng nhập sai / 15 phút → `429`; đăng ký, refresh, quên/đặt lại mật khẩu 20 lần / 15 phút; toàn bộ `/api` 600 yêu cầu / phút.
+- Body JSON tối đa 100 KB.
+
+### Token
+
+- `POST /api/auth/login` trả thêm `refreshToken` (7 ngày, dùng một lần).
+- `POST /api/auth/refresh` `{ refreshToken }` → `{ token, refreshToken, data }`. Refresh token cũ không dùng lại được.
+- `POST /api/auth/logout` `{ refreshToken? }`: thu hồi access token (lưu CSDL, khởi động lại server vẫn bị chặn) và refresh token gửi kèm.
+- `POST /api/auth/forgot-password` `{ email }`: luôn trả cùng một thông báo. Chưa có máy chủ email nên ngoài production, `data.resetToken` được trả kèm để demo.
+- `POST /api/auth/reset-password` `{ token, password, confirm }`: token hết hạn sau 30 phút, dùng một lần; đặt lại xong mọi refresh token của tài khoản bị hủy.
+- `PATCH /api/admin/users/:id/password` `{ password }`: Admin đặt lại mật khẩu cho tài khoản khác (ghi nhật ký).
+
+### Mã giảm giá
+
+- `POST /api/coupons/validate` `{ code, subtotal }` → `{ code, discount_type, discount_amount }` (chỉ xem trước).
+- `POST /api/orders` nhận thêm `coupon_code`. Server khóa dòng mã, kiểm tra hạn dùng, đơn tối thiểu, tổng lượt và lượt mỗi khách, rồi tính `discount_amount` (không vượt tạm tính; giảm theo % có thể giới hạn `max_discount`). Đơn đã hủy không tính lượt.
+- Quản lý: `/api/management/coupons` (GET, POST, PUT /:id, DELETE /:id). Mã đã có đơn dùng thì DELETE chỉ chuyển sang `INACTIVE`.
+
+### Luồng đơn hàng mới
+
+| Tình huống | Ai | API | Kết quả |
+| --- | --- | --- | --- |
+| Đơn chờ xác nhận, chưa thanh toán | Customer | `PATCH /api/orders/:id/cancel` | Hủy ngay, hoàn kho |
+| Đơn đã xác nhận / đang chuẩn bị / đã thanh toán | Customer | `PATCH /api/orders/:id/cancel` | Tạo yêu cầu hủy (`cancel_request_status = pending`) |
+| Duyệt yêu cầu hủy | Manager/Admin | `PATCH /api/management/orders/:id/cancel-request` `{ action, note? }` (`action`: `approve` hoặc `reject`) | approve: hủy, hoàn kho; đơn đã trả tiền chuyển thanh toán sang `refunded` |
+| Giao thất bại | Manager/Admin | `PATCH .../status` `{ status: "delivery_failed" }` | Từ `delivery_failed` có thể giao lại (`shipping`) hoặc hủy |
+| Yêu cầu trả hàng | Customer | `POST /api/orders/:id/refund-request` `{ reason }` | Chỉ khi đơn `delivered` |
+| Duyệt trả hàng | Manager/Admin | `PATCH /api/management/orders/:id/refund` `{ action, note? }` | approve: `refunded`, hoàn kho, thanh toán `refunded`; reject: về `delivered` |
+| Ghi chú nội bộ | Manager/Admin | `PATCH /api/management/orders/:id/note` `{ internal_note }` | Không trả cho khách |
+
+Lọc đơn có yêu cầu hủy: `GET /api/management/orders?cancel_request=pending`.
+
+### Quản trị
+
+- `GET /api/admin/audit-logs?action=&page=`: nhật ký hệ thống (tạo/khóa tài khoản, đổi vai trò, đặt lại mật khẩu, cấu hình, mã giảm giá).
+- Cấu hình thêm `maintenance_mode` (`"true"`/`"false"`) và `maintenance_message`. Khi bật, các yêu cầu không phải GET tới đăng ký, giỏ hàng, đặt hàng, thanh toán trả `503` (vẫn cho hủy đơn).
+
+### Front-end
+
+- Trang `/forgot-password`, `/reset-password`; link "Quên mật khẩu?" ở trang đăng nhập.
+- Axios tự gọi `/auth/refresh` khi gặp 401 rồi gửi lại request.
+- Checkout có ô mã giảm giá; chi tiết đơn có "In hóa đơn", "Mua lại", gửi yêu cầu hủy/trả hàng; Manager thấy nút duyệt và ghi chú nội bộ.
+- Trang quản lý `/management/coupons` (Manager/Admin) và `/management/audit-logs` (Admin); Admin đặt lại mật khẩu ở trang Người dùng, bật bảo trì ở trang Cấu hình.

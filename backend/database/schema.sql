@@ -181,6 +181,9 @@ CREATE TABLE IF NOT EXISTS orders (
   note TEXT NULL,
   internal_note TEXT NULL,
   cancel_reason TEXT NULL,
+  cancel_request_status ENUM('PENDING', 'APPROVED', 'REJECTED') NULL,
+  cancel_request_reason TEXT NULL,
+  cancel_requested_at DATETIME NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (user_id) REFERENCES users(id),
@@ -325,4 +328,41 @@ CREATE TABLE IF NOT EXISTS system_settings (
   setting_value TEXT NULL,
   description VARCHAR(255) NULL,
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+-- 8. Banner trang chu (front-end ManageBanners / HeroSlider). CSDL cu: chay npm run migrate.
+
+CREATE TABLE IF NOT EXISTS banners (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(120) NOT NULL,
+  subtitle VARCHAR(200) NULL,
+  badge_text VARCHAR(40) NULL,
+  badge_color VARCHAR(7) NULL,
+  button_text VARCHAR(30) NULL,
+  link_url VARCHAR(500) NOT NULL,
+  text_position ENUM('left', 'center', 'right') NOT NULL DEFAULT 'left',
+  text_theme ENUM('light', 'dark') NOT NULL DEFAULT 'light',
+  image_desktop VARCHAR(500) NOT NULL,
+  image_mobile VARCHAR(500) NULL,
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  starts_at DATETIME NULL,
+  ends_at DATETIME NULL,
+  display_order INT NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY idx_banners_order (display_order, id)
+) ENGINE=InnoDB;
+
+-- Token dang nhap: refresh token, token dat lai mat khau, access token da thu hoi.
+CREATE TABLE IF NOT EXISTS auth_tokens (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NULL,
+  kind ENUM('REFRESH', 'RESET', 'REVOKED') NOT NULL,
+  token_hash CHAR(64) NOT NULL UNIQUE,
+  expires_at DATETIME NOT NULL,
+  used_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_auth_tokens_user (user_id, kind),
+  KEY idx_auth_tokens_exp (expires_at),
+  FOREIGN KEY (user_id) REFERENCES users(id)
 ) ENGINE=InnoDB;

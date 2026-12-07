@@ -50,11 +50,17 @@ const view = async (db, cartId) => {
     subtotal += line;
 
     const reason = unavailable(product, row.quantity, variant, needsVariant);
+    const stock = variant ? variant.stock_quantity : product.stock_quantity;
+    // status: 'active' khi san pham/danh muc/phan loai con ban (front-end tu so ton kho).
+    const sellable = product.status === "ACTIVE" && product.category_status === "ACTIVE" &&
+      !needsVariant && (!variant || variant.status === "ACTIVE");
     data.push({ id: row.id, product_id: row.product_id, variant_id: row.variant_id,
       sku: product.sku, name: product.name, thumbnail: product.thumbnail,
+      image: product.thumbnail,
       color: variant?.color ?? null, size: variant?.size ?? null,
       quantity: row.quantity,
-      stock_quantity: variant ? variant.stock_quantity : product.stock_quantity,
+      stock_quantity: stock, available_stock: stock,
+      status: sellable ? "active" : "inactive",
       unit_price: money(unit), total_price: money(line),
       available: reason === null, reason });
   }

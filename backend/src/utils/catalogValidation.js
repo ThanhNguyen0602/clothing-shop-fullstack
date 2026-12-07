@@ -142,24 +142,85 @@ const productBody = (body) => {
   };
 };
 
+// So tu form (chuoi) hoac JSON (number) -> chuoi DECIMAL.
+const moneyText = (value, field) => money(typeof value === "number" && Number.isFinite(value)
+  ? String(value) : typeof value === "string" ? value.trim() : value, field);
+
+const intValue = (value, field) => integer(typeof value === "string" && /^\d+$/.test(value.trim())
+  ? Number(value.trim()) : value, field);
+
+const upper = (value) => (typeof value === "string" ? value.trim().toUpperCase() : value);
+
+// Biến thể: front-end gửi { color, size, stock, price_adjustment } (so); API cu gui
+// { stock_quantity, price_adjustment: "chuoi", status }.
 const variantBody = (body) => {
-  object(body, ["sku", "color", "size", "price_adjustment", "stock_quantity", "status"],
-    ["color", "size", "price_adjustment", "stock_quantity", "status"]);
+  object(body, ["sku", "color", "size", "price_adjustment", "stock_quantity", "stock", "status"],
+    ["color", "size"]);
 
   return {
     sku: text(body.sku, 60, "sku", true),
-    color: text(body.color, 50, "color"),
-    size: text(body.size, 20, "size"),
-    price_adjustment: money(body.price_adjustment, "price_adjustment"),
-    stock_quantity: integer(body.stock_quantity, "stock_quantity"),
-    status: status(body.status, ["ACTIVE", "INACTIVE"])
+    color: text(body.color, 50, "Màu"),
+    size: text(body.size, 20, "Size"),
+    price_adjustment: moneyText(body.price_adjustment ?? "0", "Điều chỉnh giá"),
+    stock_quantity: intValue(body.stock_quantity ?? body.stock ?? 0, "Tồn kho"),
+    status: status(upper(body.status ?? "ACTIVE"), ["ACTIVE", "INACTIVE"])
   };
 };
 
 const statusBody = (body) => {
   object(body, ["status"], ["status"]);
 
-  return status(body.status, ["ACTIVE", "INACTIVE", "DISCONTINUED"]);
+  return status(upper(body.status), ["ACTIVE", "INACTIVE", "DISCONTINUED"]);
 };
 
-module.exports = { categoryBody, productBody, variantBody, statusBody };
+// Form "Thêm/Sửa sản phẩm" cua front-end (multipart/form-data, moi gia tri la chuoi):
+// name, price, sale_price (bo trong = khong giam), stock, category_id, brand (ten),
+// description, short_description, status ('active' | 'inactive').
+const productFormBody = (body) => {
+  object(body || {}, ["name", "price", "sale_price", "stock", "category_id", "brand",
+    "description", "short_description", "status"], ["name", "price", "category_id"]);
+
+  const original = moneyText(body.price, "Giá gốc");
+  const sale = body.sale_price === undefined || body.sale_price === null ||
+    String(body.sale_price).trim() === "" ? original : moneyText(body.sale_price, "Giá khuyến mãi");
+
+  if (Number(sale) > Number(original)) fail(400, "Giá khuyến mãi không được lớn hơn giá gốc");
+
+  const optional = (value, max, field) =>
+    (value === undefined || value === null ? null : text(String(value), max, field, true));
+
+  return {
+    name: text(body.name, 255, "Tên sản phẩm"),
+    category_id: parseId(String(body.category_id).trim()),
+    brand: optional(body.brand, 100, "Thương hiệu"),
+    short_description: optional(body.short_description, 500, "Mô tả ngắn"),
+    description: optional(body.description, 10000, "Mô tả chi tiết"),
+    original_price: original,
+    sale_price: sale,
+    stock_quantity: intValue(body.stock ?? 0, "Tồn kho"),
+    status: status(upper(body.status || "ACTIVE"), ["ACTIVE", "INACTIVE", "DISCONTINUED"])
+  };
+};
+
+// Danh mục tu front-end: { name, description?, status? ('active' | 'inactive') };
+// slug/display_order/image_url khong bat buoc (service tu dien).
+const categoryFormBody = (body) => {
+  object(body, ["name", "slug", "description", "image_url", "status", "display_order"], ["name"]);
+
+  return {
+    name: text(body.name, 100, "Tên danh mục"),
+    slug: body.slug === undefined || body.slug === null || body.slug === "" ? undefined
+      : slug(body.slug, 150),
+    description: body.description === undefined ? undefined
+      : text(body.description ?? "", 10000, "Mô tả", true),
+    image_url: body.image_url === undefined ? undefined
+      : url(body.image_url || null, "image_url", true),
+    status: body.status === undefined ? undefined
+      : status(upper(body.status), ["ACTIVE", "INACTIVE"]),
+    display_order: body.display_order === undefined ? undefined
+      : intValue(body.display_order, "display_order")
+  };
+};
+
+module.exports = { categoryBody, productBody, variantBody, statusBody,
+  productFormBody, categoryFormBody };

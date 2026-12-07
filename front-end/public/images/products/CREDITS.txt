@@ -1,0 +1,23 @@
+Nguồn ảnh sản phẩm (Unsplash License / Pexels License: miễn phí sử dụng, không bắt buộc ghi nguồn).
+File <sku>-detail.webp được cắt cận cảnh từ cùng ảnh gốc.
+
+tee-001  https://images.unsplash.com/photo-1622445275463-afa2ab738c34
+tee-002  https://images.unsplash.com/photo-1554568218-0f1715e72254
+shirt-005  https://images.unsplash.com/photo-1603252109303-2751441dd157
+shirt-007  https://images.unsplash.com/photo-1607345366928-199ea26cfe3e
+jean-008  https://images.unsplash.com/photo-1602293589930-45aad59ba3ab
+jean-009  https://images.unsplash.com/photo-1624378439575-d8705ad7ae80
+jean-010  https://images.unsplash.com/photo-1598554747436-c9293d6a588f
+pant-011  https://images.unsplash.com/photo-1584865288642-42078afe6942
+hood-014  https://images.unsplash.com/photo-1620799140188-3b2a02fd9a77
+jack-017  https://images.unsplash.com/photo-1611312449408-fcece27cdbb7
+sweat-018  https://images.unsplash.com/photo-1614975059251-992f11792b9f
+cap-019  https://images.unsplash.com/photo-1521369909029-2afed882baee
+tee-003  https://www.pexels.com/photo/9558577/
+polo-004  https://www.pexels.com/photo/2096476/
+shirt-006  https://www.pexels.com/photo/9785839/
+short-012  https://www.pexels.com/photo/7973006/
+jog-013  https://www.pexels.com/photo/5602654/
+hood-015  https://www.pexels.com/photo/4101200/
+jack-016  https://www.pexels.com/photo/19880680/
+tote-020  https://www.pexels.com/photo/1214212/

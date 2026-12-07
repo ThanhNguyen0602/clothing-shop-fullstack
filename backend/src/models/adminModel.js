@@ -83,5 +83,26 @@ const upsertSetting = async (db, key, value) => {
      ON DUPLICATE KEY UPDATE setting_value = ?`, [key, value, value]);
 };
 
-module.exports = { listUsers, lockUser, setRole, setStatus, insertUser, audit,
+const setPassword = async (db, id, hash) => {
+  await db.execute("UPDATE users SET password_hash = ? WHERE id = ?", [hash, id]);
+};
+
+// Nhat ky he thong cho trang Admin: moi nhat truoc, loc theo hanh dong.
+const listAudit = async (db, { page, limit, action }) => {
+  const params = [];
+  let where = "";
+
+  if (action) { where = "WHERE a.action = ?"; params.push(action); }
+
+  const [rows] = await db.execute(`SELECT a.id, a.action, a.entity_type, a.entity_id,
+    a.old_values, a.new_values, a.ip_address, a.created_at, u.full_name AS actor_name,
+    u.email AS actor_email
+    FROM audit_logs a LEFT JOIN users u ON u.id = a.user_id ${where}
+    ORDER BY a.id DESC LIMIT ? OFFSET ?`,
+    [...params, String(limit + 1), String((page - 1) * limit)]);
+
+  return { items: rows.slice(0, limit), pagination: { page, limit, has_next: rows.length > limit } };
+};
+
+module.exports = { listUsers, lockUser, setRole, setStatus, insertUser, audit, setPassword, listAudit,
   listSettings, upsertSetting };

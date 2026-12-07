@@ -98,4 +98,19 @@ const collectCod = (id) => withTransaction(async (db) => {
   return { id, payment_status: "PAID" };
 });
 
-module.exports = { list, create, simulate, collectCod };
+// Front-end (trang chi tiet don) chi gui ket qua: tao (hoac dung lai) phien thanh toan
+// cua Customer roi ghi ket qua ngay. Thanh toan loi thi lan sau tao phien moi.
+const simulateForCustomer = async (id, userId, result) => {
+  const attempt = await create(id, userId);
+  const status = result === "success" ? "SUCCESS" : "FAILED";
+
+  await simulate(id, attempt.transaction_code, status, userId);
+
+  return withTransaction(async (db) => {
+    const order = await ownOrder(db, id, userId);
+
+    return { order_id: id, result, payment_status: order.payment_status.toLowerCase() };
+  });
+};
+
+module.exports = { list, create, simulate, collectCod, simulateForCustomer };

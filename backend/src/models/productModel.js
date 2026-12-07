@@ -1,4 +1,5 @@
 const pool = require("../config/database");
+const { STATS_COLUMNS } = require("../utils/productQuery");
 
 const publicWhere = "p.status = 'ACTIVE' AND c.status = 'ACTIVE'";
 
@@ -6,9 +7,12 @@ const list = async (management = false) => {
   const where = management ? "" : `WHERE ${publicWhere}`;
   const [rows] = await pool.execute(
     `SELECT p.id, p.category_id, c.name AS category_name,
-     p.sku, p.name, p.slug, p.original_price, p.sale_price,
+     p.brand_id, b.name AS brand_name,
+     p.sku, p.name, p.slug, p.short_description, p.description,
+     p.original_price, p.sale_price,
      p.stock_quantity, p.thumbnail, p.status, p.created_at
      FROM products p JOIN categories c ON c.id = p.category_id
+     LEFT JOIN brands b ON b.id = p.brand_id
      ${where} ORDER BY p.id DESC`
   );
 
@@ -18,8 +22,10 @@ const list = async (management = false) => {
 const find = async (id, management = false, db = pool) => {
   const extra = management ? "" : `AND ${publicWhere}`;
   const [rows] = await db.execute(
-    `SELECT p.*, c.name AS category_name FROM products p
+    `SELECT p.*, c.name AS category_name, b.name AS brand_name, ${STATS_COLUMNS}
+     FROM products p
      JOIN categories c ON c.id = p.category_id
+     LEFT JOIN brands b ON b.id = p.brand_id
      WHERE p.id = ? ${extra}`, [id]
   );
 
@@ -88,5 +94,37 @@ const setStatus = async (id, value, db) => {
   await db.execute("UPDATE products SET status = ? WHERE id = ?", [value, id]);
 };
 
+// Form san pham cua front-end khong quan ly danh sach anh (anh them/xoa o trang Anh / Size),
+// nen hai ham duoi luu thong tin ma khong dong vao thumbnail va product_images.
+const infoValues = (data) => [data.category_id, data.brand_id ?? null, data.name,
+  data.short_description, data.description, data.original_price, data.sale_price,
+  data.stock_quantity, data.status];
+
+const insertInfo = async (data, db) => {
+  const [result] = await db.execute(
+    `INSERT INTO products (category_id, brand_id, name, short_description, description,
+     original_price, sale_price, stock_quantity, status, sku, slug)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, [...infoValues(data), data.sku, data.slug]
+  );
+
+  return result.insertId;
+};
+
+const updateInfo = async (id, data, db) => {
+  await db.execute(
+    `UPDATE products SET category_id = ?, brand_id = ?, name = ?,
+     short_description = ?, description = ?, original_price = ?, sale_price = ?,
+     stock_quantity = ?, status = ? WHERE id = ?`, [...infoValues(data), id]
+  );
+};
+
+const identityTaken = async (db, field, value) => {
+  const column = field === "sku" ? "sku" : "slug";
+  const [rows] = await db.execute(
+    `SELECT 1 FROM products WHERE ${column} = ? LIMIT 1`, [value]);
+
+  return rows.length > 0;
+};
+
 module.exports = { list, find, lock, insert, update,
-  replaceImages, setStatus };
+  replaceImages, setStatus, insertInfo, updateInfo, identityTaken };

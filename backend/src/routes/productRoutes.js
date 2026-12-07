@@ -11,10 +11,13 @@ const { asyncRoute } = require("../utils/catalogHelpers");
 const manage = [requireAuth, authorize("MANAGER", "ADMIN")];
 
 router.get("/", asyncRoute(controller.listPublic));
+// Tim theo tu khoa (front-end: GET /products/search?q=...). Phai dung truoc "/:id".
+router.get("/search", asyncRoute(controller.listPublic));
 router.get("/:id", asyncRoute(controller.detail));
 
-router.post("/", ...manage, asyncRoute(controller.create));
-router.put("/:id", ...manage, asyncRoute(controller.update));
+// Form san pham cua front-end la multipart (kem anh "image" tuy chon).
+router.post("/", ...manage, uploadProductImage, asyncRoute(controller.create));
+router.put("/:id", ...manage, uploadProductImage, asyncRoute(controller.update));
 router.patch("/:id/status", ...manage, asyncRoute(controller.changeStatus));
 router.delete("/:id", ...manage, asyncRoute(controller.remove));
 

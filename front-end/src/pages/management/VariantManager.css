@@ -1,0 +1,33 @@
+/* Bảng biến thể: dòng thêm mới và dòng đang sửa nằm thẳng cột với dữ liệu. */
+
+.variant-table { table-layout: fixed; }
+.variant-table th { font-size: 14px; }
+.variant-table th:last-child { width: 150px; }
+.variant-table__price { font-weight: 600; overflow-wrap: anywhere; }
+.variant-table__actions { text-align: right; white-space: nowrap; }
+.variant-table__actions .btn + .btn { margin-left: 8px; }
+.variant-table__add > td { padding-top: 14px; padding-bottom: 14px; border-bottom: 0; background: var(--tv-cream); }
+.variant-table .is-editing > td { background: #fdfaf5; }
+
+.variant-table .form-control:focus {
+  border-color: var(--tv-gold);
+  box-shadow: 0 0 0 0.2rem rgba(212, 173, 118, 0.3);
+}
+
+/* Mobile: mỗi dòng thành một khối, có nhãn bên trái từng ô. */
+@media (max-width: 767.98px) {
+  .variant-table thead { display: none; }
+  .variant-table, .variant-table tbody, .variant-table tfoot, .variant-table tr { display: block; }
+  .variant-table tr { padding: 10px 0; border-bottom: 1px solid var(--tv-line); }
+  .variant-table td { display: block; padding: 5px 10px; border: 0; }
+
+  .variant-table td[data-label] {
+    display: grid;
+    grid-template-columns: 135px minmax(0, 1fr);
+    gap: 10px;
+    align-items: center;
+  }
+
+  .variant-table td[data-label]::before { content: attr(data-label); color: var(--tv-muted); font-size: 13px; font-weight: 400; }
+  .variant-table__add > td { padding-top: 5px; padding-bottom: 5px; }
+}
