@@ -28,3 +28,6 @@ tmp/
 temp/
 # Anh upload cua san pham (khong commit)
 backend/uploads/
+
+# Ban nhap / anh chup cua skill Hallmark (khong commit)
+.hallmark/

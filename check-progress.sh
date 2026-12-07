@@ -15,8 +15,8 @@ grepnot() { # $1 file, $2 pattern, $3 mo ta (khong duoc co)
 
 echo "=== BUOI 1: cau truc ==="
 for f in backend/package.json backend/.env.example backend/src/app.js backend/src/server.js \
-  backend/src/config/database.js frontend/package.json frontend/.env.example frontend/src/App.jsx \
-  frontend/src/services/api.js package.json .gitignore README.md .vscode/settings.json \
+  backend/src/config/database.js front-end/package.json front-end/.env.example front-end/src/App.jsx \
+  front-end/src/services/api.js package.json .gitignore README.md .vscode/settings.json \
   .vscode/extensions.json docs/database-design.md docs/api-documentation.md docs/project-plan.md; do has "$f"; done
 
 echo "=== BUOI 2: schema ==="
@@ -115,35 +115,35 @@ for f in components/common/PageHeader.jsx components/common/EmptyState.jsx compo
   services/authService.js services/catalogService.js contexts/AuthContext.js contexts/AuthProvider.jsx \
   hooks/useRequest.js utils/accountValidation.js utils/catalogDisplay.js components/products/CatalogUI.jsx \
   components/products/ProductCard.jsx components/products/ProductGallery.jsx components/products/ProductReviews.jsx \
-  components/products/AddToCart.jsx styles/global.css styles/catalog.css; do has "frontend/src/$f"; done
-grepok frontend/src/main.jsx 'BrowserRouter' "BrowserRouter dat tai main.jsx"
-grepnot frontend/src/App.jsx 'BrowserRouter' "App.jsx khong long BrowserRouter"
-grepok frontend/src/main.jsx 'AuthProvider' "main.jsx boc AuthProvider"
-grepok frontend/src/main.jsx 'catalog.css' "main.jsx import catalog.css"
-grepnot frontend/src/main.jsx 'index.css' "khong import CSS demo index.css"
-grepok frontend/index.html 'lang="vi"' "index.html lang=vi"
-grepok frontend/.env.example '/api' "VITE_API_URL co hau to /api"
+  components/products/AddToCart.jsx styles/global.css styles/catalog.css; do has "front-end/src/$f"; done
+grepok front-end/src/main.jsx 'BrowserRouter' "BrowserRouter dat tai main.jsx"
+grepnot front-end/src/App.jsx 'BrowserRouter' "App.jsx khong long BrowserRouter"
+grepok front-end/src/main.jsx 'AuthProvider' "main.jsx boc AuthProvider"
+grepok front-end/src/main.jsx 'catalog.css' "main.jsx import catalog.css"
+grepnot front-end/src/main.jsx 'index.css' "khong import CSS demo index.css"
+grepok front-end/index.html 'lang="vi"' "index.html lang=vi"
+grepok front-end/.env.example '/api' "VITE_API_URL co hau to /api"
 
 echo "=== MO RONG: GIAO DIEN MOI + BACKEND BO SUNG ==="
 for f in backend/database/migrations/001_product_variants.sql backend/src/seeders/migrate.js \
   backend/src/seeders/variantSeeder.js backend/src/models/variantModel.js backend/src/middlewares/upload.js \
   backend/src/services/productImageService.js backend/src/routes/addressRoutes.js backend/src/routes/adminRoutes.js \
   backend/src/routes/settingRoutes.js backend/src/services/dashboardService.js \
-  frontend/src/components/auth/AuthLayout.jsx frontend/src/styles/auth.css \
-  frontend/src/components/common/SiteHeader.jsx frontend/src/components/products/VariantPicker.jsx \
-  frontend/src/pages/CartPage.jsx frontend/src/pages/CheckoutPage.jsx frontend/src/pages/OrdersPage.jsx \
-  frontend/src/pages/OrderDetailsPage.jsx frontend/src/pages/manager/DashboardPage.jsx \
-  frontend/src/pages/manager/ProductAssetsPage.jsx frontend/src/pages/admin/UsersPage.jsx \
-  frontend/public/images/tv-logo.png; do has "$f"; done
+  front-end/src/components/auth/AuthLayout.jsx front-end/src/styles/auth.css \
+  front-end/src/components/common/SiteHeader.jsx front-end/src/components/products/VariantPicker.jsx \
+  front-end/src/pages/CartPage.jsx front-end/src/pages/CheckoutPage.jsx front-end/src/pages/OrdersPage.jsx \
+  front-end/src/pages/OrderDetailsPage.jsx front-end/src/pages/manager/DashboardPage.jsx \
+  front-end/src/pages/manager/ProductAssetsPage.jsx front-end/src/pages/admin/UsersPage.jsx \
+  front-end/public/images/tv-logo.png; do has "$f"; done
 grepok backend/package.json '"migrate"' "package.json co script migrate"
 grepok backend/package.json '"multer"' "backend co multer (upload anh)"
 grepok backend/package.json '"images:samples"' "package.json co script images:samples"
 has backend/public/samples/tee-navy.svg
-grepok frontend/package.json '"react-bootstrap"' "frontend co react-bootstrap"
-grepok frontend/src/services/api.js 'interceptors' "api.js tu gan token (interceptor)"
-grepnot frontend/src/styles/global.css 'tailwindcss' "global.css khong import Tailwind"
+grepok front-end/package.json '"react-bootstrap"' "frontend co react-bootstrap"
+grepok front-end/src/services/api.js 'interceptors' "api.js tu gan token (interceptor)"
+grepnot front-end/src/styles/global.css 'tailwindcss' "global.css khong import Tailwind"
 grepok .gitignore 'backend/uploads' ".gitignore bo qua anh upload"
-if grep -rqE '\bfunction\b' frontend/src --include=*.jsx --include=*.js; then
+if grep -rqE '\bfunction\b' front-end/src --include=*.jsx --include=*.js; then
   fail "frontend con dung tu khoa function (quy uoc Arrow Function)"
 else pass "frontend chi dung Arrow Function"; fi
 

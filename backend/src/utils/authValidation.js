@@ -33,4 +33,54 @@ const validPasswordChange = (b) =>
   validPassword(b.current_password) && validPassword(b.new_password) &&
   b.current_password !== b.new_password;
 
-module.exports = { validRegister, validLogin, validProfile, validPasswordChange };
+// Front-end gui ten truong kieu khac (name, confirm, currentPassword...):
+// doi ve ten chuan truoc khi kiem tra. Tra null neu body co truong la.
+const pick = (body, allowed) => (onlyKeys(body, allowed) ? body : null);
+
+const registerInput = (body) => {
+  const b = pick(body, ["name", "full_name", "email", "phone", "password", "confirm"]);
+
+  if (!b) return null;
+
+  if (b.confirm !== undefined && b.confirm !== b.password) return { mismatch: true };
+
+  return { full_name: b.full_name ?? b.name, email: b.email,
+    phone: b.phone, password: b.password };
+};
+
+const profileInput = (body) => {
+  const b = pick(body, ["name", "full_name", "phone"]);
+
+  if (!b) return null;
+
+  const phone = typeof b.phone === "string" && !b.phone.trim() ? null : b.phone ?? null;
+
+  return { full_name: b.full_name ?? b.name, phone };
+};
+
+const passwordInput = (body) => {
+  const b = pick(body, ["current_password", "new_password", "currentPassword",
+    "newPassword", "confirm"]);
+
+  if (!b) return null;
+
+  const next = b.new_password ?? b.newPassword;
+
+  if (b.confirm !== undefined && b.confirm !== next) return null;
+
+  return { current_password: b.current_password ?? b.currentPassword,
+    new_password: next };
+};
+
+// Dat lai mat khau: { token, password, confirm }.
+const resetInput = (body) => {
+  const b = pick(body, ["token", "password", "confirm"]);
+
+  if (!b || typeof b.token !== "string" || !/^[a-f0-9]{64}$/.test(b.token) ||
+      !validPassword(b.password) || b.confirm !== b.password) return null;
+
+  return { token: b.token, password: b.password };
+};
+
+module.exports = { validRegister, validLogin, validProfile, validPasswordChange, validEmail,
+  validPassword, registerInput, profileInput, passwordInput, resetInput };

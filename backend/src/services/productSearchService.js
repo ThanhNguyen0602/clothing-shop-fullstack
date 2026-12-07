@@ -15,8 +15,9 @@ const search = async (query) => {
 
     return {
       data: rows,
+      // pages: ten truong ProductBrowser cua front-end doc.
       pagination: {
-        page: query.page, limit: query.limit, total, totalPages,
+        page: query.page, limit: query.limit, total, pages: totalPages, totalPages,
         hasNextPage: query.page < totalPages,
         hasPreviousPage: query.page > 1 && query.page <= totalPages
       }

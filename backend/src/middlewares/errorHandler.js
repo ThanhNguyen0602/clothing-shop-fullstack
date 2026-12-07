@@ -11,11 +11,11 @@ const errorHandler = (err, req, res, next) => {
 
   if (err.name === "MulterError") {
     return send(400, err.code === "LIMIT_FILE_SIZE"
-      ? "Ảnh tối đa 5 MB" : "Chỉ gửi một ảnh trong trường image");
+      ? "Ảnh tối đa 5 MB" : "Trường ảnh không hợp lệ hoặc gửi quá nhiều ảnh");
   }
 
   if (err.code === "ER_DUP_ENTRY") {
-    return send(409, "Giá trị duy nhất đã tồn tại: kiểm tra email, phone, SKU, slug");
+    return send(409, "Giá trị duy nhất đã tồn tại: kiểm tra email, phone, SKU, slug, mã giảm giá");
   }
 
   if (err.code === "ER_ROW_IS_REFERENCED_2") {

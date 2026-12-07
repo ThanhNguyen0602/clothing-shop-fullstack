@@ -34,4 +34,15 @@ const collectCod = async (req, res) => {
   res.json({ success: true, data });
 };
 
-module.exports = { list, create, simulate, collectCod };
+// POST /api/payments/:id/simulate  body { result: 'success' | 'failed' }  (:id la ma don)
+const simulateCustomer = async (req, res) => {
+  v.object(req.body, ["result"]);
+
+  const result = v.choice(req.body.result, ["success", "failed"]);
+  const data = await service.simulateForCustomer(parseId(req.params.id), req.user.id, result);
+
+  res.json({ success: true,
+    message: result === "success" ? "Thanh toán thành công" : "Thanh toán thất bại", data });
+};
+
+module.exports = { list, create, simulate, collectCod, simulateCustomer };

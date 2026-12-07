@@ -19,6 +19,12 @@ const find = async (id, db = pool) => {
   return rows[0];
 };
 
+const findBySlug = async (slug) => {
+  const [rows] = await pool.execute("SELECT id FROM categories WHERE slug = ?", [slug]);
+
+  return rows[0];
+};
+
 const insert = async (data, db = pool) => {
   const [result] = await db.execute(
     `INSERT INTO categories
@@ -48,4 +54,4 @@ const remove = async (id) => {
   return result.affectedRows;
 };
 
-module.exports = { list, find, insert, update, remove };
+module.exports = { list, find, findBySlug, insert, update, remove };

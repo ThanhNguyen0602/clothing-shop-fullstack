@@ -1,4 +1,5 @@
 const { fail, parseId } = require("./catalogHelpers");
+const { code: couponCode } = require("./couponValidation");
 
 const object = (body, fields, required = fields) => {
   if (!body || typeof body !== "object" || Array.isArray(body) ||
@@ -35,41 +36,59 @@ const cartBody = (body, adding = false) => {
 
   if (!adding) return { quantity: quantity(body.quantity) };
 
+  // Front-end gui variant_id = 0 khi san pham khong co phan loai.
+  const noVariant = body.variant_id === undefined || body.variant_id === null ||
+    body.variant_id === 0;
+
   return { quantity: quantity(body.quantity), product_id: idNumber(body.product_id),
-    variant_id: body.variant_id === undefined || body.variant_id === null
-      ? null : idNumber(body.variant_id) };
+    variant_id: noVariant ? null : idNumber(body.variant_id) };
 };
 
+// Form Checkout cua front-end: { receiver_name, receiver_phone, shipping_address,
+// payment_method: 'cod' | 'simulated', note }. Khong gui cart_item_ids => dat ca gio.
+// Van nhan ten cu recipient_name/recipient_phone, cart_item_ids, shipping_method_id.
 const orderBody = (body) => {
-  const fields = ["cart_item_ids", "recipient_name", "recipient_phone",
-    "shipping_address", "shipping_method_id", "payment_method", "note"];
-  object(body, fields, fields.filter((key) => key !== "note"));
+  const fields = ["cart_item_ids", "receiver_name", "receiver_phone", "recipient_name",
+    "recipient_phone", "shipping_address", "shipping_method_id", "payment_method", "note",
+    "coupon_code"];
+  object(body, fields, ["shipping_address", "payment_method"]);
 
   const ids = body.cart_item_ids;
 
-  if (!Array.isArray(ids) || ids.length < 1 || ids.length > 100) {
-    fail(400, "Chọn từ 1 đến 100 dòng giỏ hàng");
+  if (ids !== undefined) {
+    if (!Array.isArray(ids) || ids.length < 1 || ids.length > 100) {
+      fail(400, "Chọn từ 1 đến 100 dòng giỏ hàng");
+    }
+
+    ids.forEach(idNumber);
+
+    if (new Set(ids).size !== ids.length) fail(400, "cart_item_ids bị trùng");
   }
 
-  ids.forEach(idNumber);
+  const phone = text(body.receiver_phone ?? body.recipient_phone, 20, "Số điện thoại");
 
-  if (new Set(ids).size !== ids.length) fail(400, "cart_item_ids bị trùng");
-  const phone = text(body.recipient_phone, 20, "recipient_phone");
+  if (!/^0\d{9,10}$/.test(phone)) fail(400, "Số điện thoại gồm 10–11 số, bắt đầu bằng 0");
 
-  if (!/^0\d{9}$/.test(phone)) fail(400, "Số điện thoại gồm 10 số, bắt đầu bằng 0");
+  const method = typeof body.payment_method === "string"
+    ? body.payment_method.toUpperCase() : "";
 
-  if (!["COD", "SIMULATED"].includes(body.payment_method)) {
-    fail(400, "payment_method phải là COD hoặc SIMULATED");
+  if (!["COD", "SIMULATED"].includes(method)) {
+    fail(400, "Phương thức thanh toán phải là cod hoặc simulated");
   }
+
+  const note = body.note === undefined || body.note === null ||
+    (typeof body.note === "string" && !body.note.trim()) ? null : text(body.note, 3000, "Ghi chú");
 
   return {
-    cart_item_ids: ids, recipient_phone: phone,
-    payment_method: body.payment_method,
-    recipient_name: text(body.recipient_name, 100, "recipient_name"),
-    shipping_address: text(body.shipping_address, 2000, "shipping_address"),
-    shipping_method_id: idNumber(body.shipping_method_id),
-    note: body.note === undefined || body.note === null ? null
-      : text(body.note, 1000, "note")
+    cart_item_ids: ids ?? null, recipient_phone: phone,
+    payment_method: method,
+    recipient_name: text(body.receiver_name ?? body.recipient_name, 100, "Họ tên người nhận"),
+    shipping_address: text(body.shipping_address, 2000, "Địa chỉ giao hàng"),
+    shipping_method_id: body.shipping_method_id === undefined || body.shipping_method_id === null
+      ? null : idNumber(body.shipping_method_id),
+    note,
+    coupon_code: body.coupon_code === undefined || body.coupon_code === null ||
+      body.coupon_code === "" ? null : couponCode(body.coupon_code)
   };
 };
 

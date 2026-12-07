@@ -50,7 +50,49 @@ const steps = [
     ALTER TABLE order_items
       ADD COLUMN variant_id INT NULL AFTER product_id,
       ADD COLUMN variant_label VARCHAR(100) NULL AFTER product_name,
-      ADD CONSTRAINT fk_order_items_variant FOREIGN KEY (variant_id) REFERENCES product_variants(id)`]
+      ADD CONSTRAINT fk_order_items_variant FOREIGN KEY (variant_id) REFERENCES product_variants(id)`],
+  // Banner trang chu (front-end: ManageBanners, HeroSlider).
+  ["Tạo bảng banners", async () => !await hasTable("banners"), `
+    CREATE TABLE banners (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      title VARCHAR(120) NOT NULL,
+      subtitle VARCHAR(200) NULL,
+      badge_text VARCHAR(40) NULL,
+      badge_color VARCHAR(7) NULL,
+      button_text VARCHAR(30) NULL,
+      link_url VARCHAR(500) NOT NULL,
+      text_position ENUM('left', 'center', 'right') NOT NULL DEFAULT 'left',
+      text_theme ENUM('light', 'dark') NOT NULL DEFAULT 'light',
+      image_desktop VARCHAR(500) NOT NULL,
+      image_mobile VARCHAR(500) NULL,
+      is_active BOOLEAN NOT NULL DEFAULT TRUE,
+      starts_at DATETIME NULL,
+      ends_at DATETIME NULL,
+      display_order INT NOT NULL DEFAULT 0,
+      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      KEY idx_banners_order (display_order, id)
+    ) ENGINE=InnoDB`],
+  // Token dang nhap: refresh token, token dat lai mat khau, access token da thu hoi (logout).
+  ["Tạo bảng auth_tokens", async () => !await hasTable("auth_tokens"), `
+    CREATE TABLE auth_tokens (
+      id BIGINT AUTO_INCREMENT PRIMARY KEY,
+      user_id INT NULL,
+      kind ENUM('REFRESH', 'RESET', 'REVOKED') NOT NULL,
+      token_hash CHAR(64) NOT NULL UNIQUE,
+      expires_at DATETIME NOT NULL,
+      used_at DATETIME NULL,
+      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      KEY idx_auth_tokens_user (user_id, kind),
+      KEY idx_auth_tokens_exp (expires_at),
+      FOREIGN KEY (user_id) REFERENCES users(id)
+    ) ENGINE=InnoDB`],
+  // Yeu cau huy don (don da xac nhan): Customer gui, Manager duyet hoac tu choi.
+  ["Thêm orders.cancel_request_*", async () => !await hasColumn("orders", "cancel_request_status"), `
+    ALTER TABLE orders
+      ADD COLUMN cancel_request_status ENUM('PENDING', 'APPROVED', 'REJECTED') NULL AFTER cancel_reason,
+      ADD COLUMN cancel_request_reason TEXT NULL AFTER cancel_request_status,
+      ADD COLUMN cancel_requested_at DATETIME NULL AFTER cancel_request_reason`]
 ];
 
 const migrate = async () => {

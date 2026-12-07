@@ -1,5 +1,6 @@
 const jwt = require("jsonwebtoken");
 const users = require("../models/userModel");
+const { isRevoked } = require("../utils/tokenDenylist");
 
 const requireAuth = async (req, res, next) => {
   const header = req.get("Authorization") || "";
@@ -14,6 +15,10 @@ const requireAuth = async (req, res, next) => {
   if (!secret || Buffer.byteLength(secret) < 32) {
     return next(new Error("Invalid JWT_SECRET"));
   }
+
+  try {
+    if (await isRevoked(match[1])) return unauthorized();
+  } catch (error) { return next(error); }
 
   let payload;
   try {
@@ -33,6 +38,7 @@ const requireAuth = async (req, res, next) => {
     }
 
     req.user = user;
+    req.token = { value: match[1], exp: payload.exp };
     return next();
   } catch (error) { return next(error); }
 };

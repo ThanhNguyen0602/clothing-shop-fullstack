@@ -14,10 +14,13 @@ const list = async (db, page, limit, filters = {}) => {
   const conditions = ["1 = 1"];
   const params = [];
 
-  if (filters.status) {
-    conditions.push("o.order_status = ?");
-    params.push(filters.status);
+  // filters.statuses: mot hoac nhieu trang thai CSDL (vd "pending" = 2 trang thai cho).
+  if (filters.statuses?.length) {
+    conditions.push(`o.order_status IN (${filters.statuses.map(() => "?").join(", ")})`);
+    params.push(...filters.statuses);
   }
+
+  if (filters.cancelRequested) conditions.push("o.cancel_request_status = 'PENDING'");
 
   if (filters.search) {
     const pattern = `%${escapeLike(filters.search)}%`;
@@ -25,10 +28,12 @@ const list = async (db, page, limit, filters = {}) => {
     params.push(pattern, pattern);
   }
 
-  const [rows] = await db.execute(`SELECT o.id, o.order_code, o.user_id,
-    o.recipient_name, o.total_amount, o.order_status, o.payment_status,
-    pm.code AS payment_method, o.created_at
+  const [rows] = await db.execute(`SELECT o.id, o.order_code, o.user_id, u.email,
+    u.full_name AS customer_name, o.recipient_name, o.recipient_phone, o.subtotal,
+    o.shipping_fee, o.total_amount, o.order_status, o.payment_status,
+    pm.code AS payment_method, o.cancel_request_status, o.created_at
     FROM orders o JOIN payment_methods pm ON pm.id = o.payment_method_id
+    JOIN users u ON u.id = o.user_id
     WHERE ${conditions.join(" AND ")}
     ORDER BY o.id DESC LIMIT ? OFFSET ?`,
     [...params, String(limit + 1), String((page - 1) * limit)]);
@@ -94,5 +99,17 @@ const cancelAttempts = async (db, id) => {
     WHERE order_id = ? AND status = 'PENDING'`, [id]);
 };
 
+// status: PENDING (khach vua gui, kem ly do) | APPROVED | REJECTED.
+const setCancelRequest = async (db, id, status, reason = null) => {
+  await db.execute(`UPDATE orders SET cancel_request_status = ?,
+    cancel_request_reason = COALESCE(?, cancel_request_reason),
+    cancel_requested_at = IF(? = 'PENDING', NOW(), cancel_requested_at) WHERE id = ?`,
+  [status, reason, status, id]);
+};
+
+const setInternalNote = async (db, id, note) => {
+  await db.execute("UPDATE orders SET internal_note = ? WHERE id = ?", [note, id]);
+};
+
 module.exports = { lock, list, detail, change, history,
-  items, restore, cancelAttempts };
+  items, restore, cancelAttempts, setCancelRequest, setInternalNote };

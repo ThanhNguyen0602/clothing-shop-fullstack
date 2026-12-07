@@ -6,13 +6,21 @@ const checkout = require("../models/checkoutModel");
 const { unavailable, unitCents, lockLine } = require("./cartService");
 const { fail } = require("../utils/catalogHelpers");
 const { cents, money } = require("../utils/orderMoney");
+const { shippingFeeCents } = require("../utils/pricing");
+const present = require("../utils/presenters");
+const coupons = require("./couponService");
+const couponModel = require("../models/couponModel");
 
 const create = (userId, body) => withTransaction(async (db) => {
   const cartId = await cart.lockCart(db, userId);
   const rows = await cart.items(db, cartId);
-  const selected = rows.filter((row) => body.cart_item_ids.includes(row.id));
+  // Khong chon dong cu the (front-end) => dat toan bo gio.
+  const itemIds = body.cart_item_ids ?? rows.map((row) => row.id);
+  const selected = rows.filter((row) => itemIds.includes(row.id));
 
-  if (selected.length !== body.cart_item_ids.length) {
+  if (!itemIds.length) fail(409, "Giỏ hàng đang trống");
+
+  if (selected.length !== itemIds.length) {
     fail(409, "Giỏ đã thay đổi hoặc có dòng không thuộc giỏ của bạn");
   }
 
@@ -34,37 +42,62 @@ const create = (userId, body) => withTransaction(async (db) => {
     lines.push({ product, variant, quantity: row.quantity, unitPrice: money(unit), lineTotal });
   }
 
-  const shipping = await checkout.lockShipping(db, body.shipping_method_id);
+  let shippingMethodId = null;
+
+  if (body.shipping_method_id !== null) {
+    if (!await checkout.lockShipping(db, body.shipping_method_id)) {
+      fail(409, "Phương thức vận chuyển không khả dụng");
+    }
+    shippingMethodId = body.shipping_method_id;
+  } else {
+    shippingMethodId = (await checkout.defaultShipping(db))?.id ?? null;
+  }
+
   const payment = await checkout.lockPayment(db, body.payment_method);
 
-  if (!shipping || !payment) fail(409, "Vận chuyển hoặc thanh toán không khả dụng");
+  if (!payment) fail(409, "Phương thức thanh toán không khả dụng");
 
-  const totals = { subtotal: money(subtotal), shipping_fee: shipping.base_fee,
-    total_amount: money(subtotal + cents(shipping.base_fee)) };
+  // Phi ship theo quy tac chung voi front-end (utils/pricing.js), tinh tren tam tinh truoc giam.
+  const fee = shippingFeeCents(subtotal);
+  // Ma giam gia: kiem tra va tinh lai o server (khoa dong coupon trong transaction).
+  const applied = body.coupon_code ? await coupons.apply(db, body.coupon_code, userId, subtotal) : null;
+  const discount = applied ? applied.discount : 0n;
+  const totals = { subtotal: money(subtotal), shipping_fee: money(fee),
+    discount_amount: money(discount), total_amount: money(subtotal + fee - discount) };
   const code = `ORD-${randomUUID()}`;
   const status = body.payment_method === "COD"
     ? "PENDING_CONFIRMATION" : "PENDING_PAYMENT";
-  const id = await orders.insert(db, userId, body, totals, payment.id, code, status);
+  const id = await orders.insert(db, userId,
+    { ...body, shipping_method_id: shippingMethodId, coupon_id: applied?.coupon.id ?? null },
+    totals, payment.id, code, status);
 
   for (const line of lines) {
     await orders.addItem(db, id, line);
   }
 
+  if (applied) {
+    await couponModel.recordUsage(db, applied.coupon.id, userId, id, totals.discount_amount);
+  }
+
   await orders.beginHistory(db, id, userId, status);
-  await cart.removeItems(db, cartId, body.cart_item_ids);
+  await cart.removeItems(db, cartId, itemIds);
   await cart.touch(db, cartId);
 
-  return { id, order_code: code, ...totals, discount_amount: "0.00",
-    order_status: status, payment_status: "UNPAID" };
+  return { id, order_code: code, ...totals, coupon_code: applied?.coupon.code ?? null,
+    total: totals.total_amount, order_status: status,
+    status: present.orderStatus(status),
+    payment_method: body.payment_method.toLowerCase(), payment_status: "unpaid" };
 });
 
 const list = (userId, page, limit) => orders.list(userId, page, limit);
 
-const detail = (userId, id) => withTransaction(async (db) => {
-  // Chi doc: transaction giu snapshot khi buoi 07 bo sung cap nhat don.
-  const order = await orders.detail(db, userId, id);
+// Customer chi xem don cua minh; Manager/Admin xem duoc moi don.
+const detail = (actor, id) => withTransaction(async (db) => {
+  const order = actor.role === "CUSTOMER"
+    ? await orders.detail(db, actor.id, id)
+    : await orders.detail(db, null, id);
 
-  if (!order) fail(404, "Không tìm thấy đơn hàng của bạn");
+  if (!order) fail(404, "Không tìm thấy đơn hàng");
 
   return order;
 });

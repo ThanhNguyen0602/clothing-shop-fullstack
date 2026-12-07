@@ -117,4 +117,4 @@ const setPrimary = (productId, imageId) => withTransaction(async (db) => {
   return products.find(productId, true, db);
 });
 
-module.exports = { add, remove, setPrimary, localFile, removeUnusedFiles };
+module.exports = { add, remove, setPrimary, localFile, removeUnusedFiles, realImage };

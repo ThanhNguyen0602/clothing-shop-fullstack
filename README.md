@@ -27,6 +27,7 @@
 | 12      | Checkout (sổ địa chỉ, vận chuyển, COD/mô phỏng), lịch sử và chi tiết đơn, hủy đơn, đánh giá                                                                                       | API đã kiểm thử, chờ kiểm thử giao diện          |
 | 13      | Manager: dashboard, quản lý sản phẩm, ảnh/biến thể, danh mục; dọn file ảnh không dùng                                                                                             | Đã kiểm thử API và giao diện (Chromium headless) |
 | Mở rộng | Giao diện TV Studio; giỏ hàng, đặt hàng, đơn hàng, khu Manager/Admin trên React; biến thể màu/size, upload ảnh, sổ địa chỉ, đổi mật khẩu, dashboard, quản lý người dùng, cấu hình | Hoàn thành code, chờ kiểm thử trên máy           |
+| Bảo mật | helmet, giới hạn đăng nhập (429), refresh token, quên/đặt lại mật khẩu, thu hồi token lưu CSDL; mã giảm giá; yêu cầu hủy có duyệt; giao thất bại, trả hàng/hoàn tiền; ghi chú nội bộ; mua lại, in hóa đơn; Admin đặt lại mật khẩu, nhật ký hệ thống, chế độ bảo trì | Đã kiểm thử API (script) và các trang chính trên trình duyệt |
 
 ## Cách chạy
 
@@ -34,9 +35,9 @@
    ```bash
    npm install
    npm install --prefix backend
-   npm install --prefix frontend
+   npm install --prefix front-end
    ```
-2. Tạo `backend/.env` và `frontend/.env` từ các file `.env.example`.
+2. Tạo `backend/.env` và `front-end/.env` từ các file `.env.example`.
    Điền thông tin MySQL; đặt `JWT_SECRET` là chuỗi ngẫu nhiên tối thiểu 32 byte:
    ```bash
    node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
@@ -46,7 +47,20 @@
    ```bash
    npm run migrate
    ```
-4. Nạp dữ liệu mẫu (chạy tại thư mục `backend`):
+4. Nạp dữ liệu mẫu (chạy tại thư mục `backend`).
+
+   **Cách khuyến nghị: một lệnh nạp đủ dữ liệu cho giao diện TV Studio.**
+   ```bash
+   npm run seed:demo           # chạy thử: in ra sẽ xóa/nạp gì, chưa đổi dữ liệu
+   npm run seed:demo -- --yes  # XÓA dữ liệu bán hàng hiện có rồi nạp lại từ đầu
+   ```
+   Lệnh này nạp 6 danh mục, 20 sản phẩm (40 ảnh, 56 biến thể màu/size), 5 banner và cấu hình cửa hàng,
+   lấy từ `backend/src/seeders/data/tv-studio-catalog.json`; ảnh nằm ở `front-end/public/images`.
+   Kèm theo là 5 tài khoản mẫu (mật khẩu `Demo@123`: `admin01`, `manager01`, `customer01`–`03` @example.com),
+   địa chỉ, giỏ hàng, 11 đơn hàng phủ đủ trạng thái và 7 đánh giá (1 đánh giá đang ẩn).
+   Các tài khoản không thuộc danh sách mẫu được giữ nguyên. Cần chạy `npm run migrate` trước.
+
+   Các seeder cũ theo từng buổi học (dữ liệu khác, không dùng cùng `seed:demo`):
    ```bash
    npm run seed
    npm run verify:seed
@@ -74,7 +88,7 @@
    Back-end: http://localhost:3000 | Front-end: http://localhost:5173
 
    Lần đầu sau khi cập nhật giao diện TV Studio phải chạy lại `npm install --prefix backend`
-   (thêm `multer`) và `npm install --prefix frontend` (thêm `bootstrap`, `react-bootstrap`).
+   (thêm `multer`) và `npm install --prefix front-end` (thêm `bootstrap`, `react-bootstrap`).
    Ảnh tải lên lưu ở `backend/uploads/products` (đã có trong `.gitignore`).
 
 ## Tài khoản mẫu (chỉ dùng trên máy phát triển)
@@ -102,7 +116,7 @@ backend/
     middlewares/   requireAuth, authorize, errorHandler
     utils/         validation, helper, withTransaction
     seeders/       dữ liệu mẫu
-frontend/src/
+front-end/src/
   components/      common (header, menu, footer, phân trang…), auth (AuthLayout + nền DotGrid),
                    products (thẻ sản phẩm, chọn màu/size), account (đổi mật khẩu, sổ địa chỉ)
   pages/           trang khách hàng; manager/ (dashboard, sản phẩm, ảnh/biến thể, danh mục,

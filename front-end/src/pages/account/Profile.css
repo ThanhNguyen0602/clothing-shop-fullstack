@@ -1,0 +1,162 @@
+/* Trang cá nhân: nền kem, thẻ tài khoản cùng tông đen ấm + vàng đồng với Header. */
+
+.site-main .profile-page {
+  min-height: 560px;
+  padding: 20px 20px 32px;
+  background: var(--tv-cream);
+}
+
+.profile-layout {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+/* ---------- CỘT TÀI KHOẢN ---------- */
+
+.profile-side {
+  overflow: hidden;
+  border-radius: 12px;
+  background: linear-gradient(160deg, #111, #292623 65%, #453e37);
+  color: #fff;
+}
+
+.profile-user {
+  padding: 26px 20px 22px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  text-align: center;
+}
+
+.profile-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 76px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: var(--tv-gold);
+  color: var(--tv-ink);
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.profile-user strong,
+.profile-user span { display: block; overflow-wrap: anywhere; }
+.profile-user strong { font-size: 17px; }
+.profile-user span { margin-top: 2px; color: #c9c1b8; font-size: 13px; }
+
+.profile-menu { display: flex; flex-direction: column; padding: 10px; }
+
+.profile-menu a,
+.profile-menu button {
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #ddd6ce;
+  font-size: 14px;
+  text-align: left;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.profile-menu a:hover,
+.profile-menu button:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+
+.profile-menu a.is-active,
+.profile-menu a.is-active:hover { background: var(--tv-gold); color: var(--tv-ink); font-weight: 700; }
+
+.profile-menu hr { margin: 8px 14px; border-color: #fff; opacity: 0.14; }
+
+.profile-menu a:focus-visible,
+.profile-menu button:focus-visible { outline: 2px solid var(--tv-gold); outline-offset: -2px; }
+
+/* ---------- NỘI DUNG ---------- */
+
+.profile-panel {
+  padding: 26px;
+  border: 1px solid var(--tv-line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.profile-panel h1 { margin: 0 0 4px; font-size: 22px; font-weight: 700; }
+.profile-panel h2 { margin: 24px 0 12px; font-size: 16px; font-weight: 700; }
+.profile-panel__hint { margin: 0 0 20px; color: var(--tv-muted); font-size: 14px; }
+.profile-panel form { max-width: 620px; }
+.profile-panel .form-label { font-size: 14px; font-weight: 600; }
+
+.profile-panel .form-control:focus,
+.profile-panel .form-check-input:focus {
+  border-color: var(--tv-gold);
+  box-shadow: 0 0 0 0.2rem rgba(212, 173, 118, 0.3);
+}
+
+.profile-panel .form-control:disabled { background: var(--tv-cream); color: var(--tv-muted); }
+.profile-panel .form-check-input:checked { border-color: var(--tv-ink); background-color: var(--tv-ink); }
+
+.profile-panel .btn-dark { padding: 9px 22px; background: var(--tv-ink); }
+.profile-panel .btn-dark:hover { border-color: var(--tv-gold); background: var(--tv-gold); color: var(--tv-ink); }
+
+.address-list { display: grid; gap: 10px; }
+
+.address-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--tv-line);
+  border-radius: 8px;
+}
+
+.address-card.is-default { border-color: var(--tv-gold); background: #fdfaf5; }
+.address-card p { margin: 2px 0 0; color: var(--tv-muted); font-size: 14px; }
+
+.address-card__badge {
+  margin-left: 8px;
+  padding: 3px 9px;
+  border-radius: 20px;
+  background: var(--tv-gold);
+  color: var(--tv-ink);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.address-card button {
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tv-muted);
+  font-size: 13px;
+  text-decoration: underline;
+}
+
+.address-card button:hover { color: var(--tv-sale); }
+
+@media (max-width: 991.98px) {
+  .profile-layout { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+
+  .profile-user {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 14px;
+    align-items: center;
+    padding: 16px;
+    text-align: left;
+  }
+
+  .profile-avatar { grid-row: span 2; width: 52px; height: 52px; margin: 0; font-size: 20px; }
+  .profile-user strong { align-self: end; }
+  .profile-user span { align-self: start; }
+  .profile-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+  .profile-menu hr { display: none; }
+}
+
+@media (max-width: 575.98px) {
+  .site-main .profile-page { padding-top: 14px; padding-bottom: 20px; }
+  .profile-panel { padding: 18px; }
+}

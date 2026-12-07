@@ -1,12 +1,15 @@
 const { fail } = require("./catalogHelpers");
 const v = require("./workflowValidation");
-const { validRegister } = require("./authValidation");
+const { validRegister, validPassword } = require("./authValidation");
 
 const ROLES = ["CUSTOMER", "MANAGER", "ADMIN"];
 const STATUSES = ["ACTIVE", "LOCKED", "DISABLED"];
 
+const upper = (value) => (typeof value === "string" ? value.trim().toUpperCase() : value);
+
+// Front-end lay ca danh sach (mac dinh 200 tai khoan); role/status chap nhan chu thuong.
 const userQuery = (query) => {
-  const { page, limit } = v.page(query, ["search", "role", "status"]);
+  const { page, limit } = v.page(query, ["search", "role", "status"], { limit: 200, max: 200 });
   const read = (key) => {
     if (query[key] === undefined) return undefined;
     if (typeof query[key] !== "string") fail(400, `${key} chỉ được xuất hiện một lần`);
@@ -17,8 +20,8 @@ const userQuery = (query) => {
 
   if ([...search].length > 100) fail(400, "search tối đa 100 ký tự");
 
-  const role = read("role");
-  const status = read("status");
+  const role = upper(read("role") || undefined);
+  const status = upper(read("status") || undefined);
 
   if (role !== undefined) v.choice(role, ROLES);
   if (status !== undefined) v.choice(status, STATUSES);
@@ -26,33 +29,46 @@ const userQuery = (query) => {
   return { page, limit, search, role, status };
 };
 
+// { role: 'customer' | 'manager' | 'admin' } (khong phan biet hoa thuong).
 const roleBody = (body) => {
   v.object(body, ["role"]);
 
-  return v.choice(body.role, ROLES);
+  return v.choice(upper(body.role), ROLES);
 };
 
+// Front-end gui { is_active: true | false }; API cu gui { status: 'ACTIVE' | 'LOCKED' | 'DISABLED' }.
 const statusBody = (body) => {
-  v.object(body, ["status"]);
+  v.object(body, ["status", "is_active"], []);
 
-  return v.choice(body.status, STATUSES);
+  if (body.is_active !== undefined) {
+    if (typeof body.is_active !== "boolean") fail(400, "is_active phải là true hoặc false");
+
+    return body.is_active ? "ACTIVE" : "LOCKED";
+  }
+
+  return v.choice(upper(body.status), STATUSES);
 };
 
-// Tao tai khoan noi bo: cung quy tac du lieu voi dang ky, role chon MANAGER hoac ADMIN.
-const staffBody = (body) => {
-  v.object(body, ["full_name", "email", "phone", "password", "role"]);
+// Tao tai khoan noi bo: cung quy tac du lieu voi dang ky. Front-end gui
+// { name, email, phone, password } toi /admin/users/manager (fixedRole = MANAGER).
+const staffBody = (body, fixedRole = null) => {
+  v.object(body, ["name", "full_name", "email", "phone", "password", "role"],
+    ["email", "password"]);
 
-  const { role, ...account } = body;
+  const account = { full_name: body.full_name ?? body.name, email: body.email,
+    phone: body.phone, password: body.password };
 
-  if (!validRegister(account)) fail(400, "Kiểm tra họ tên, email, điện thoại và mật khẩu");
+  if (!validRegister(account)) {
+    fail(400, "Kiểm tra họ tên, email, điện thoại (10–15 số) và mật khẩu (tối thiểu 8 ký tự)");
+  }
 
   return { full_name: account.full_name.trim(), email: account.email.trim().toLowerCase(),
     phone: account.phone.trim(), password: account.password,
-    role: v.choice(role, ["MANAGER", "ADMIN"]) };
+    role: fixedRole ?? v.choice(upper(body.role), ["MANAGER", "ADMIN"]) };
 };
 
 const SETTING_KEYS = ["shop_name", "contact_email", "contact_phone", "shop_address",
-  "shipping_note", "return_policy"];
+  "shipping_note", "return_policy", "maintenance_mode", "maintenance_message"];
 
 const settingsBody = (body) => {
   if (!body || typeof body !== "object" || Array.isArray(body) || !Object.keys(body).length ||
@@ -65,8 +81,36 @@ const settingsBody = (body) => {
       fail(400, `${key} phải là chuỗi tối đa 2000 ký tự`);
     }
 
+    if (key === "maintenance_mode" && !["true", "false"].includes(value)) {
+      fail(400, "maintenance_mode phải là \"true\" hoặc \"false\"");
+    }
+
     return [key, value.trim()];
   }));
 };
 
-module.exports = { userQuery, roleBody, statusBody, staffBody, settingsBody, SETTING_KEYS };
+// { password, confirm? }: mat khau moi Admin dat cho tai khoan.
+const passwordBody = (body) => {
+  v.object(body, ["password", "confirm"], ["password"]);
+
+  if (!validPassword(body.password)) fail(400, "Mật khẩu tối thiểu 8 ký tự, tối đa 72 byte");
+
+  if (body.confirm !== undefined && body.confirm !== body.password) {
+    fail(400, "Mật khẩu xác nhận không khớp");
+  }
+
+  return body.password;
+};
+
+const AUDIT_ACTIONS = ["CREATE_USER", "CHANGE_ROLE", "LOCK_USER", "UNLOCK_USER",
+  "RESET_PASSWORD", "UPDATE_SETTINGS", "CREATE_COUPON", "UPDATE_COUPON", "DELETE_COUPON"];
+
+const auditQuery = (query) => {
+  const { page, limit } = v.page(query, ["action"], { limit: 50, max: 200 });
+  const action = query.action ? v.choice(upper(String(query.action)), AUDIT_ACTIONS) : undefined;
+
+  return { page, limit, action };
+};
+
+module.exports = { userQuery, roleBody, statusBody, staffBody, settingsBody, passwordBody,
+  auditQuery, SETTING_KEYS };

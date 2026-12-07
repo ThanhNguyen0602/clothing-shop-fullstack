@@ -9,15 +9,20 @@ const list = (productId, page, limit) => withTransaction(async (db) => {
 });
 
 const create = (userId, productId, body) => withTransaction(async (db) => {
-  const item = await model.purchase(db, body.order_item_id, userId, productId);
+  // Front-end chi biet ma don: lay dong hang cua san pham nay trong don (uu tien dong chua danh gia).
+  const item = body.order_item_id !== null
+    ? await model.purchase(db, body.order_item_id, userId, productId)
+    : await model.purchaseInOrder(db, body.order_id, userId, productId);
 
-  if (!item) fail(404, "Không tìm thấy dòng mua hàng của bạn");
+  if (!item) fail(404, "Không tìm thấy sản phẩm này trong đơn hàng của bạn");
 
   if (item.order_status !== "COMPLETED") fail(409, "Đơn chưa hoàn tất");
 
-  if (await model.existing(db, item.id)) fail(409, "Dòng mua hàng đã có đánh giá");
+  if (await model.existing(db, item.id)) fail(409, "Bạn đã đánh giá sản phẩm này trong đơn hàng");
 
-  return model.insert(db, userId, productId, body);
+  const { order_id: orderId, ...data } = body;
+
+  return model.insert(db, userId, productId, { ...data, order_item_id: item.id });
 });
 
 const edit = (id, userId, body) => withTransaction(async (db) => {

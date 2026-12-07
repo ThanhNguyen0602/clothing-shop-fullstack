@@ -1,0 +1,814 @@
+{
+  "source": "do-an-greenapp (XAMPP MariaDB) — trích ngày 2026-12-02",
+  "categories": [
+    {
+      "name": "Áo thun & Polo",
+      "description": "Áo thun nam nữ, áo polo và phong cách basic",
+      "status": "ACTIVE",
+      "display_order": 0
+    },
+    {
+      "name": "Áo sơ mi",
+      "description": "Sơ mi Oxford, linen, caro cho mọi dịp",
+      "status": "ACTIVE",
+      "display_order": 1
+    },
+    {
+      "name": "Quần jeans",
+      "description": "Denim slim, straight, wide-leg",
+      "status": "ACTIVE",
+      "display_order": 2
+    },
+    {
+      "name": "Quần tây, short & jogger",
+      "description": "Quần cơ bản, thể thao và smart casual",
+      "status": "ACTIVE",
+      "display_order": 3
+    },
+    {
+      "name": "Hoodie & Áo khoác",
+      "description": "Hoodie, sweater, bomber và denim jacket",
+      "status": "ACTIVE",
+      "display_order": 4
+    },
+    {
+      "name": "Phụ kiện",
+      "description": "Nón, túi và phụ kiện thời trang",
+      "status": "ACTIVE",
+      "display_order": 5
+    }
+  ],
+  "products": [
+    {
+      "sku": "TEE-001",
+      "category": "Áo thun & Polo",
+      "name": "Áo thun Oversize TV Essential",
+      "brand": "TV Studio",
+      "price": "245000.00",
+      "sale_price": "199000.00",
+      "stock": 45,
+      "short_description": "Áo thun cotton form rộng, phong cách tối giản.",
+      "description": "Chất liệu cotton mềm mại, form oversize thoải mái. Dễ phối cùng quần jeans, quần short hoặc jogger.",
+      "status": "ACTIVE",
+      "images": [
+        "/images/products/tee-001.webp",
+        "/images/products/tee-001-detail.webp"
+      ],
+      "variants": [
+        {
+          "color": "Trắng",
+          "size": "S",
+          "stock": 15,
+          "price_adjustment": "0.00"
+        },
+        {
+          "color": "Trắng",
+          "size": "M",
+          "stock": 15,
+          "price_adjustment": "0.00"
+        },
+        {
+          "color": "Trắng",
+          "size": "L",
+          "stock": 15,
+          "price_adjustment": "0.00"
+        }
+      ]
+    },
+    {
+      "sku": "TEE-002",
+      "category": "Áo thun & Polo",
+      "name": "Áo thun Graphic Street",
+      "brand": "TV Studio",
+      "price": "299000.00",
+      "sale_price": "249000.00",
+      "stock": 48,
+      "short_description": "Áo thun in hình phong cách đường phố.",
+      "description": "Áo thun graphic unisex với họa tiết hiện đại, đường may chắc chắn, phù hợp phong cách urban street.",
+      "status": "ACTIVE",
+      "images": [
+        "/images/products/tee-002.webp",
+        "/images/products/tee-002-detail.webp"
+      ],
+      "variants": [
+        {
+          "color": "Trắng",
+          "size": "S",
+          "stock": 16,
+          "price_adjustment": "0.00"
+        },
+        {
+          "color": "Trắng",
+          "size": "M",
+          "stock": 16,
+          "price_adjustment": "0.00"
+        },
+        {
+          "color": "Trắng",
+          "size": "L",
+          "stock": 16,
+          "price_adjustment": "0.00"
+        }
+      ]
+    },
+    {
+      "sku": "TEE-003",
+      "category": "Áo thun & Polo",
+      "name": "Áo thun Basic Cotton",
+      "brand": "TV Studio",
+      "price": "199000.00",
+      "sale_price": null,
+      "stock": 42,
+      "short_description": "Áo thun trơn mặc hằng ngày.",
+      "description": "Thiết kế tối giản, chất vải cotton thoáng mát, phù hợp đi học, đi làm và dạo phố.",
+      "status": "ACTIVE",
+      "images": [
+        "/images/products/tee-003.webp",
+        "/images/products/tee-003-detail.webp"
+      ],
+      "variants": [
+        {
+          "color": "Đen",
+          "size": "S",
+          "stock": 14,
+          "price_adjustment": "0.00"
+        },
+        {
+          "color": "Đen",
+          "size": "M",
+          "stock": 14,
+          "price_adjustment": "0.00"
+        },
+        {
+          "color": "Đen",
+          "size": "L",
+          "stock": 14,
+          "price_adjustment": "0.00"
+        }
+      ]
+    },
+    {
+      "sku": "POLO-004",
+      "category": "Áo thun & Polo",
+      "name": "Áo polo Regular Fit",
+      "brand": "TV Studio",
+      "price": "329000.00",
+      "sale_price": "289000.00",
+      "stock": 45,
+      "short_description": "Áo polo cổ bẻ lịch sự, trẻ trung.",
+      "description": "Kiểu dáng regular fit, phù hợp nhiều hoàn cảnh từ đi chơi đến môi trường công sở.",
+      "status": "ACTIVE",
+      "images": [
+        "/images/products/polo-004.webp",
+        "/images/products/polo-004-detail.webp"
+      ],
+      "variants": [
+        {
+          "color": "Trắng",
+          "size": "S",
+          "stock": 15,
+          "price_adjustment": "0.00"
+        },
+        {
+          "color": "Trắng",
+          "size": "M",
+          "stock": 15,
+          "price_adjustment": "0.00"
+        },
+        {
+          "color": "Trắng",
+          "size": "L",
+          "stock": 15,
+          "price_adjustment": "0.00"
+        }
+      ]
+    },
+    {
+      "sku": "SHIRT-005",
+      "category": "Áo sơ mi",
+      "name": "Áo sơ mi Oxford trắng",
+      "brand": "TV Studio",
+      "price": "450000.00",
+      "sale_price": "399000.00",
+      "stock": 30,
+      "short_description": "Sơ mi Oxford trắng thanh lịch.",
+      "description": "Vải Oxford chắc chắn, bề mặt mềm và dễ phối với quần tây hoặc jeans.",
+      "status": "ACTIVE",
+      "images": [
+        "/images/products/shirt-005.webp",
+        "/images/products/shirt-005-detail.webp"
+      ],
+      "variants": [
+        {
+          "color": "Beige",
+          "size": "S",
+          "stock": 10,
+          "price_adjustment": "0.00"
+        },
+        {
+          "color": "Beige",
+          "size": "M",
+          "stock": 10,
+          "price_adjustment": "0.00"
+        },
+        {
+          "color": "Beige",
+          "size": "L",
+          "stock": 10,
+          "price_adjustment": "0.00"
+        }
+      ]
+    },
+    {
+      "sku": "SHIRT-006",
+      "category": "Áo sơ mi",
+      "name": "Áo sơ mi Linen Beige",
+      "brand": "TV Studio",
+      "price": "420000.00",
+      "sale_price": null,
+      "stock": 36,
+      "short_description": "Sơ mi linen màu beige nhẹ nhàng.",
+      "description": "Chất liệu linen thoáng mát, phong cách casual, thích hợp thời tiết nóng.",
+      "status": "ACTIVE",
+      "images": [
+        "/images/products/shirt-006.webp",
+        "/images/products/shirt-006-detail.webp"
+      ],
+      "variants": [
+        {
+          "color": "Beige",
+          "size": "S",
+          "stock": 12,
+          "price_adjustment": "0.00"
+        },
+        {
+          "color": "Beige",
+          "size": "M",
+          "stock": 9,
+          "price_adjustment": "0.00"
+        },
+        {
+          "color": "Beige",
+          "size": "L",
+          "stock": 12,
+          "price_adjustment": "0.00"
+        }
+      ]
+    },
+    {
+      "sku": "SHIRT-007",
+      "category": "Áo sơ mi",
+      "name": "Áo sơ mi caro Casual",
+      "brand": "TV Studio",
+      "price": "375000.00",
+      "sale_price": "329000.00",
+      "stock": 30,
+      "short_description": "Sơ mi caro phong cách năng động.",
+      "description": "Form thoải mái, họa tiết caro dễ phối nhiều trang phục.",
+      "status": "ACTIVE",
+      "images": [
+        "/images/products/shirt-007.webp",
+        "/images/products/shirt-007-detail.webp"
+      ],
+      "variants": [
+        {
+          "color": "Đen",
+          "size": "S",
+          "stock": 10,
+          "price_adjustment": "0.00"
+        },
+        {
+          "color": "Đen",
+          "size": "M",
+          "stock": 10,
+          "price_adjustment": "0.00"
+        },
+        {
+          "color": "Đen",
+          "size": "L",
+          "stock": 10,
+          "price_adjustment": "0.00"
+        }
+      ]
+    },
+    {
+      "sku": "JEAN-008",
+      "category": "Quần jeans",
+      "name": "Quần jeans Straight Fit xanh",
+      "brand": "TV Denim",
+      "price": "549000.00",
+      "sale_price": "479000.00",
+      "stock": 27,
+      "short_description": "Jeans xanh dáng suông cổ điển.",
+      "description": "Denim bền chắc, dáng straight fit không bó sát, dễ phối áo thun hoặc sơ mi.",
+      "status": "ACTIVE",
+      "images": [
+        "/images/products/jean-008.webp",
+        "/images/products/jean-008-detail.webp"
+      ],
+      "variants": [
+        {
+          "color": "Xanh denim",
+          "size": "28",
+          "stock": 9,
+          "price_adjustment": "0.00"
+        },
+        {
+          "color": "Xanh denim",
+          "size": "30",
+          "stock": 9,
+          "price_adjustment": "0.00"
+        },
+        {
+          "color": "Xanh denim",
+          "size": "32",
+          "stock": 9,
+          "price_adjustment": "0.00"
+        }
+      ]
+    },
+    {
+      "sku": "JEAN-009",
+      "category": "Quần jeans",
+      "name": "Quần jeans Slim Fit đen",
+      "brand": "TV Denim",
+      "price": "569000.00",
+      "sale_price": null,
+      "stock": 30,
+      "short_description": "Jeans đen slim fit hiện đại.",
+      "description": "Denim co giãn nhẹ, phom gọn gàng, phù hợp trang phục hằng ngày.",
+      "status": "ACTIVE",
+      "images": [
+        "/images/products/jean-009.webp",
+        "/images/products/jean-009-detail.webp"
+      ],
+      "variants": [
+        {
+          "color": "Đen",
+          "size": "28",
+          "stock": 10,
+          "price_adjustment": "0.00"
+        },
+        {
+          "color": "Đen",
+          "size": "30",
+          "stock": 10,
+          "price_adjustment": "0.00"
+        },
+        {
+          "color": "Đen",
+          "size": "32",
+          "stock": 10,
+          "price_adjustment": "0.00"
+        }
+      ]
+    },
+    {
+      "sku": "JEAN-010",
+      "category": "Quần jeans",
+      "name": "Quần jeans ống rộng Wash",
+      "brand": "TV Denim",
+      "price": "599000.00",
+      "sale_price": "529000.00",
+      "stock": 27,
+      "short_description": "Quần jeans ống rộng wash nhẹ.",
+      "description": "Thiết kế wide-leg kết hợp hiệu ứng wash, tạo phong cách streetwear nổi bật.",
+      "status": "ACTIVE",
+      "images": [
+        "/images/products/jean-010.webp",
+        "/images/products/jean-010-detail.webp"
+      ],
+      "variants": [
+        {
+          "color": "Xanh denim",
+          "size": "28",
+          "stock": 9,
+          "price_adjustment": "0.00"
+        },
+        {
+          "color": "Xanh denim",
+          "size": "30",
+          "stock": 9,
+          "price_adjustment": "0.00"
+        },
+        {
+          "color": "Xanh denim",
+          "size": "32",
+          "stock": 9,
+          "price_adjustment": "0.00"
+        }
+      ]
+    },
+    {
+      "sku": "PANT-011",
+      "category": "Quần tây, short & jogger",
+      "name": "Quần tây form suông",
+      "brand": "TV Studio",
+      "price": "490000.00",
+      "sale_price": null,
+      "stock": 27,
+      "short_description": "Quần tây form suông thanh lịch.",
+      "description": "Chất vải đứng dáng, thiết kế linh hoạt cho phong cách smart casual.",
+      "status": "ACTIVE",
+      "images": [
+        "/images/products/pant-011.webp",
+        "/images/products/pant-011-detail.webp"
+      ],
+      "variants": [
+        {
+          "color": "Đen",
+          "size": "28",
+          "stock": 9,
+          "price_adjustment": "0.00"
+        },
+        {
+          "color": "Đen",
+          "size": "30",
+          "stock": 9,
+          "price_adjustment": "0.00"
+        },
+        {
+          "color": "Đen",
+          "size": "32",
+          "stock": 9,
+          "price_adjustment": "0.00"
+        }
+      ]
+    },
+    {
+      "sku": "SHORT-012",
+      "category": "Quần tây, short & jogger",
+      "name": "Quần short kaki Basic",
+      "brand": "TV Studio",
+      "price": "320000.00",
+      "sale_price": "279000.00",
+      "stock": 30,
+      "short_description": "Quần short kaki trẻ trung.",
+      "description": "Quần short thoáng mát, có túi tiện dụng, phù hợp dạo phố và du lịch.",
+      "status": "ACTIVE",
+      "images": [
+        "/images/products/short-012.webp",
+        "/images/products/short-012-detail.webp"
+      ],
+      "variants": [
+        {
+          "color": "Beige",
+          "size": "S",
+          "stock": 10,
+          "price_adjustment": "0.00"
+        },
+        {
+          "color": "Beige",
+          "size": "M",
+          "stock": 10,
+          "price_adjustment": "0.00"
+        },
+        {
+          "color": "Beige",
+          "size": "L",
+          "stock": 10,
+          "price_adjustment": "0.00"
+        }
+      ]
+    },
+    {
+      "sku": "JOG-013",
+      "category": "Quần tây, short & jogger",
+      "name": "Quần jogger Street",
+      "brand": "TV Studio",
+      "price": "420000.00",
+      "sale_price": null,
+      "stock": 39,
+      "short_description": "Jogger năng động, thoải mái.",
+      "description": "Cạp chun linh hoạt, phù hợp phong cách thể thao hoặc streetwear.",
+      "status": "ACTIVE",
+      "images": [
+        "/images/products/jog-013.webp",
+        "/images/products/jog-013-detail.webp"
+      ],
+      "variants": [
+        {
+          "color": "Đen",
+          "size": "S",
+          "stock": 13,
+          "price_adjustment": "0.00"
+        },
+        {
+          "color": "Đen",
+          "size": "M",
+          "stock": 13,
+          "price_adjustment": "0.00"
+        },
+        {
+          "color": "Đen",
+          "size": "L",
+          "stock": 13,
+          "price_adjustment": "0.00"
+        }
+      ]
+    },
+    {
+      "sku": "HOOD-014",
+      "category": "Hoodie & Áo khoác",
+      "name": "Hoodie nỉ trơn Oversize",
+      "brand": "TV Studio",
+      "price": "590000.00",
+      "sale_price": "549000.00",
+      "stock": 36,
+      "short_description": "Hoodie nỉ phong cách tối giản.",
+      "description": "Nỉ mềm ấm, mũ rộng, thiết kế oversize dễ phối quần jeans hoặc jogger.",
+      "status": "ACTIVE",
+      "images": [
+        "/images/products/hood-014.webp",
+        "/images/products/hood-014-detail.webp"
+      ],
+      "variants": [
+        {
+          "color": "Trắng",
+          "size": "S",
+          "stock": 12,
+          "price_adjustment": "0.00"
+        },
+        {
+          "color": "Trắng",
+          "size": "M",
+          "stock": 12,
+          "price_adjustment": "0.00"
+        },
+        {
+          "color": "Trắng",
+          "size": "L",
+          "stock": 12,
+          "price_adjustment": "0.00"
+        }
+      ]
+    },
+    {
+      "sku": "HOOD-015",
+      "category": "Hoodie & Áo khoác",
+      "name": "Hoodie Zip Basic",
+      "brand": "TV Studio",
+      "price": "620000.00",
+      "sale_price": null,
+      "stock": 36,
+      "short_description": "Hoodie có khóa kéo tiện dụng.",
+      "description": "Thiết kế zip hoodie linh hoạt cho thời tiết se lạnh và phong cách layering.",
+      "status": "ACTIVE",
+      "images": [
+        "/images/products/hood-015.webp",
+        "/images/products/hood-015-detail.webp"
+      ],
+      "variants": [
+        {
+          "color": "Đen",
+          "size": "S",
+          "stock": 12,
+          "price_adjustment": "0.00"
+        },
+        {
+          "color": "Đen",
+          "size": "M",
+          "stock": 12,
+          "price_adjustment": "0.00"
+        },
+        {
+          "color": "Đen",
+          "size": "L",
+          "stock": 11,
+          "price_adjustment": "0.00"
+        }
+      ]
+    },
+    {
+      "sku": "JACK-016",
+      "category": "Hoodie & Áo khoác",
+      "name": "Áo khoác Bomber Street",
+      "brand": "TV Studio",
+      "price": "790000.00",
+      "sale_price": "690000.00",
+      "stock": 24,
+      "short_description": "Bomber thời trang đường phố.",
+      "description": "Dáng bomber cá tính, bo tay và bo lai tạo form gọn gàng.",
+      "status": "ACTIVE",
+      "images": [
+        "/images/products/jack-016.webp",
+        "/images/products/jack-016-detail.webp"
+      ],
+      "variants": [
+        {
+          "color": "Đen",
+          "size": "S",
+          "stock": 8,
+          "price_adjustment": "0.00"
+        },
+        {
+          "color": "Đen",
+          "size": "M",
+          "stock": 8,
+          "price_adjustment": "0.00"
+        },
+        {
+          "color": "Đen",
+          "size": "L",
+          "stock": 8,
+          "price_adjustment": "0.00"
+        }
+      ]
+    },
+    {
+      "sku": "JACK-017",
+      "category": "Hoodie & Áo khoác",
+      "name": "Áo khoác Denim Vintage",
+      "brand": "TV Denim",
+      "price": "850000.00",
+      "sale_price": null,
+      "stock": 18,
+      "short_description": "Khoác denim phong cách vintage.",
+      "description": "Vải denim dày vừa, đường may chắc, phù hợp nhiều mùa trong năm.",
+      "status": "ACTIVE",
+      "images": [
+        "/images/products/jack-017.webp",
+        "/images/products/jack-017-detail.webp"
+      ],
+      "variants": [
+        {
+          "color": "Xanh denim",
+          "size": "S",
+          "stock": 6,
+          "price_adjustment": "0.00"
+        },
+        {
+          "color": "Xanh denim",
+          "size": "M",
+          "stock": 6,
+          "price_adjustment": "0.00"
+        },
+        {
+          "color": "Xanh denim",
+          "size": "L",
+          "stock": 6,
+          "price_adjustment": "0.00"
+        }
+      ]
+    },
+    {
+      "sku": "SWEAT-018",
+      "category": "Hoodie & Áo khoác",
+      "name": "Áo sweater Oversized",
+      "brand": "TV Studio",
+      "price": "510000.00",
+      "sale_price": "459000.00",
+      "stock": 0,
+      "short_description": "Sweater oversize đang tạm hết hàng.",
+      "description": "Thiết kế cổ tròn, form rộng, là ví dụ sản phẩm hết hàng để kiểm thử giao diện.",
+      "status": "ACTIVE",
+      "images": [
+        "/images/products/sweat-018.webp",
+        "/images/products/sweat-018-detail.webp"
+      ],
+      "variants": [
+        {
+          "color": "Đen",
+          "size": "S",
+          "stock": 0,
+          "price_adjustment": "0.00"
+        },
+        {
+          "color": "Đen",
+          "size": "M",
+          "stock": 0,
+          "price_adjustment": "0.00"
+        },
+        {
+          "color": "Đen",
+          "size": "L",
+          "stock": 0,
+          "price_adjustment": "0.00"
+        }
+      ]
+    },
+    {
+      "sku": "CAP-019",
+      "category": "Phụ kiện",
+      "name": "Nón lưỡi trai TV Logo",
+      "brand": "TV Studio",
+      "price": "190000.00",
+      "sale_price": "150000.00",
+      "stock": 25,
+      "short_description": "Nón lưỡi trai thêu logo TV.",
+      "description": "Nón canvas với khóa điều chỉnh kích cỡ, phù hợp nhiều phong cách.",
+      "status": "ACTIVE",
+      "images": [
+        "/images/products/cap-019.webp",
+        "/images/products/cap-019-detail.webp"
+      ],
+      "variants": [
+        {
+          "color": "Đen",
+          "size": "Free Size",
+          "stock": 21,
+          "price_adjustment": "0.00"
+        }
+      ]
+    },
+    {
+      "sku": "TOTE-020",
+      "category": "Phụ kiện",
+      "name": "Túi tote Canvas TV",
+      "brand": "TV Studio",
+      "price": "180000.00",
+      "sale_price": null,
+      "stock": 30,
+      "short_description": "Túi canvas đơn giản, tiện dụng.",
+      "description": "Túi tote vải canvas phù hợp đi học, đi làm và mang phụ kiện cá nhân.",
+      "status": "ACTIVE",
+      "images": [
+        "/images/products/tote-020.webp",
+        "/images/products/tote-020-detail.webp"
+      ],
+      "variants": [
+        {
+          "color": "Đen",
+          "size": "Free Size",
+          "stock": 27,
+          "price_adjustment": "0.00"
+        }
+      ]
+    }
+  ],
+  "banners": [
+    {
+      "title": "Define your own style.",
+      "subtitle": "Khám phá bộ sưu tập thời trang hiện đại. Đơn giản, tinh tế và đầy cá tính.",
+      "badge_text": "TV Fashion / Collection 2026",
+      "badge_color": "#d4ad76",
+      "button_text": "KHÁM PHÁ NGAY",
+      "link_url": "/products",
+      "text_position": "left",
+      "text_theme": "light",
+      "image_desktop": "/images/banners/hero-desktop.webp",
+      "image_mobile": "/images/banners/hero-mobile.webp",
+      "is_active": true
+    },
+    {
+      "title": "Mùa đông ấm áp",
+      "subtitle": "Cập nhật áo mới đón Noel. Khám phá ngay áo nỉ, áo len và áo khoác ấm áp, ngập tràn không khí lễ hội.",
+      "badge_text": "Bộ sưu tập Giáng sinh",
+      "badge_color": "#1f6b45",
+      "button_text": "XEM NGAY",
+      "link_url": "/collections/ao?sort=newest",
+      "text_position": "left",
+      "text_theme": "light",
+      "image_desktop": "/images/banners/noel-desktop.webp",
+      "image_mobile": "/images/banners/noel-mobile.webp",
+      "is_active": true
+    },
+    {
+      "title": "Đại tiệc giảm giá",
+      "subtitle": "Sale lên đến 50%. Áp dụng cho sản phẩm thu đông mới nhất.",
+      "badge_text": "Ưu đãi lớn",
+      "badge_color": "#b91c1c",
+      "button_text": "SĂN SALE NGAY",
+      "link_url": "/products?onSale=true",
+      "text_position": "left",
+      "text_theme": "light",
+      "image_desktop": "/images/banners/sale-desktop.webp",
+      "image_mobile": "/images/banners/sale-mobile.webp",
+      "is_active": true
+    },
+    {
+      "title": "Linh hoạt chuyển nhịp",
+      "subtitle": "Chất liệu co giãn tối đa, thấm hút vượt trội. Sẵn sàng cùng bạn chinh phục mọi thử thách mỗi ngày.",
+      "badge_text": "TV Active",
+      "badge_color": "#1e3fae",
+      "button_text": "KHÁM PHÁ NGAY",
+      "link_url": "/products",
+      "text_position": "left",
+      "text_theme": "light",
+      "image_desktop": "/images/banners/active-desktop.webp",
+      "image_mobile": "/images/banners/active-mobile.webp",
+      "is_active": true
+    },
+    {
+      "title": "Denim & Casual",
+      "subtitle": "Phóng khoáng, bụi bặm và không bao giờ lỗi mốt. BST Jeans mới nhất đã sẵn sàng trên kệ.",
+      "badge_text": "Casual Wear",
+      "badge_color": "#a67c2e",
+      "button_text": "MUA NGAY",
+      "link_url": "/collections/quan",
+      "text_position": "left",
+      "text_theme": "light",
+      "image_desktop": "/images/banners/denim-desktop.webp",
+      "image_mobile": "/images/banners/denim-mobile.webp",
+      "is_active": true
+    }
+  ],
+  "settings": {
+    "contact_email": "support@example.com",
+    "contact_phone": "",
+    "return_policy": "Liên hệ shop để kiểm tra điều kiện đổi trả",
+    "shipping_note": "Miễn phí vận chuyển cho đơn từ 500.000đ; dưới mức đó tính 30.000đ",
+    "shop_address": "TP. Hồ Chí Minh",
+    "shop_name": "TV Studio"
+  }
+}
