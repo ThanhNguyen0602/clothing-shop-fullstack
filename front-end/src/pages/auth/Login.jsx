@@ -5,6 +5,7 @@ import { Form, Button, Alert, Spinner } from "react-bootstrap";
 import { useAuth } from "../../context/AuthContext";
 import { apiError } from "../../utils/axiosClient";
 import AuthLayout from "../../component/auth/AuthLayout";
+import { getLoginDestination } from "../../utils/loginRedirect";
 
 const Login = () => {
   const { login } = useAuth();
@@ -27,11 +28,7 @@ const Login = () => {
     try {
       const user = await login(email, password);
 
-      const destination = ["admin", "manager"].includes(user.role)
-        ? "/management"
-        : location.state?.from || "/";
-
-      navigate(destination, { replace: true });
+      navigate(getLoginDestination(user.role, location.state?.from), { replace: true });
     } catch (err) {
       setError(apiError(err));
     } finally {
