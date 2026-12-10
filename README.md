@@ -30,9 +30,9 @@
 | 15      | Admin: danh sách, tìm kiếm, lọc, xem chi tiết người dùng; khóa/mở khóa, đổi vai trò, tạo Manager                                                                                  | Đã kiểm thử API và giao diện                     |
 | 16      | Thanh toán online mô phỏng (Customer tạo phiên, Manager/Admin đóng vai cổng), đánh giá của tôi, kiểm duyệt bắt buộc lý do                                                          | Đã kiểm thử API và giao diện                     |
 | 17      | Dashboard thống kê (doanh thu, trạng thái đơn, bán chạy, tồn kho thấp); Admin cấu hình phí giao hàng và bật/tắt phương thức thanh toán                                              | Đã kiểm thử API và giao diện                     |
-| 18      | ESLint (`npm run lint`), kiểm thử API tự động (`npm run test:api`, 97 ca), test front-end (`npm test`)                                                                           | Đang làm                                         |
+| 18      | ESLint (`npm run lint`), kiểm thử API tự động (`npm run test:api`, 97 ca), bộ Postman, checklist kiểm thử                                                                          | Hoàn thành                                       |
 | 19      | Deploy (MySQL, Express, Vercel)                                                                                                                                                   | Chưa làm                                         |
-| 20      | Tài liệu, demo, nộp đồ án                                                                                                                                                         | Chưa làm                                         |
+| 20      | Tài liệu (docs/ đã có), demo, nộp đồ án                                                                                                                                          | Một phần                                         |
 | Mở rộng | Giao diện TV Studio; biến thể màu/size, upload ảnh, sổ địa chỉ, đổi mật khẩu, banner; helmet, giới hạn đăng nhập (429), refresh token, quên/đặt lại mật khẩu; mã giảm giá; yêu cầu hủy có duyệt; giao thất bại, trả hàng/hoàn tiền; ghi chú nội bộ; mua lại, in hóa đơn; Admin đặt lại mật khẩu, nhật ký hệ thống, chế độ bảo trì | Đã kiểm thử API và các trang chính               |
 
 ## Cách chạy
@@ -138,6 +138,7 @@ backend/
     utils/         validation, presenters, tính tiền, withTransaction
     seeders/       dữ liệu mẫu (seed:demo dùng seeders/data/tv-studio-catalog.json)
   tests/           api-smoke.mjs (npm run test:api)
+docs/              tài liệu API, thiết kế CSDL, checklist kiểm thử, bộ Postman
 front-end/src/
   component/       header, menu, footer, thẻ sản phẩm, bộ lọc, phân trang, auth, payments, reviews
   context/         AuthContext, CartContext, CatalogContext, SettingsContext, ToastContext
@@ -152,6 +153,13 @@ front-end/tests/   test front-end (npm test)
 Khu quản trị dùng chung đường dẫn `/management` cho Manager và Admin; trang chỉ dành cho Admin
 (người dùng, cấu hình, nhật ký) được chặn theo vai trò ở cả front-end và back-end.
 Đường dẫn `/manager/...` và `/admin/...` theo kế hoạch tự chuyển về `/management/...`.
+
+## Tài liệu
+
+- [docs/api-documentation.md](docs/api-documentation.md): danh sách API, quyền, body, mã lỗi
+- [docs/database-design.md](docs/database-design.md): 26 bảng, khóa ngoại, ràng buộc (sinh từ CSDL thật)
+- [docs/test-checklist.md](docs/test-checklist.md): checklist kiểm thử Buổi 18 và kết quả
+- [docs/postman/clothing-shop.postman_collection.json](docs/postman/clothing-shop.postman_collection.json): bộ Postman, chạy thư mục "00. Đăng nhập" trước
 
 ## Quy ước
 
