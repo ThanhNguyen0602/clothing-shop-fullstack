@@ -36,4 +36,12 @@ const lockPayment = async (db, code) => {
   return rows[0];
 };
 
-module.exports = { listShipping, listPayments, lockShipping, defaultShipping, lockPayment };
+// Cau hinh phi giao hang do Admin luu (doc trong transaction dat hang).
+const shippingSettings = async (db) => {
+  const [rows] = await db.execute(`SELECT setting_key, setting_value FROM system_settings
+    WHERE setting_key IN ('shipping_fee', 'free_shipping_threshold')`);
+
+  return Object.fromEntries(rows.map((row) => [row.setting_key, row.setting_value]));
+};
+
+module.exports = { shippingSettings, listShipping, listPayments, lockShipping, defaultShipping, lockPayment };

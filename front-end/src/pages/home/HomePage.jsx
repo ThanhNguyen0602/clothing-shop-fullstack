@@ -10,20 +10,23 @@ import ProductGrid from '../../component/catalog/ProductGrid';
 import {
   ArrowRightIcon, BagIcon, ExpandIcon, ShieldCheckIcon,
 } from '../../component/Icons';
-import { money, FREE_SHIP_THRESHOLD } from '../../utils/format';
+import { money } from '../../utils/format';
+import { useSettings } from '../../context/SettingsContext';
 import './HomePage.css';
 
 const HERO_IMAGE = 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1000&q=85';
 
 const PERKS = [
-  { key: 'delivery', Icon: BagIcon, title: ['Miễn phí', 'giao hàng'], text: `Cho đơn từ ${money(FREE_SHIP_THRESHOLD)}`, to: '/shipping' },
+  { key: 'delivery', Icon: BagIcon, title: ['Miễn phí', 'giao hàng'], text: rule => (rule.threshold && rule.fee ? `Cho đơn từ ${money(rule.threshold)}` : 'Xem chính sách giao hàng'), to: '/shipping' },
   { key: 'check', Icon: ShieldCheckIcon, title: ['Kiểm tra', 'trước khi nhận'], text: 'Thanh toán khi nhận hàng', to: '/faq' },
   { key: 'size', Icon: ExpandIcon, title: ['Hỗ trợ', 'đổi size'], text: 'Tư vấn chọn size miễn phí', to: '/returns' },
 ];
 
 // Khối cam kết: ba dòng chữ, không ảnh, để ảnh người ở khối danh mục được nổi bật.
 // hm-perks--noel: giao diện Giáng sinh; hết mùa lễ thì xoá class này.
-const PerkSection = () => (
+const PerkSection = () => {
+  const { shipping } = useSettings();
+  return (
   <section className="hm-section hm-perks hm-perks--noel" aria-labelledby="perks-title">
     <h2 id="perks-title" className="hm-title">Dịch vụ &amp; cam kết</h2>
     <ul className="hm-perks__list">
@@ -32,14 +35,15 @@ const PerkSection = () => (
           <Link to={to} className="hm-perk">
             <Icon className="hm-perk__icon" strokeWidth="1.5" aria-hidden="true" />
             <h3>{title.join(' ')}</h3>
-            <p>{text}</p>
+            <p>{typeof text === 'function' ? text(shipping) : text}</p>
             <span className="hm-perk__more">Xem chi tiết</span>
           </Link>
         </li>
       ))}
     </ul>
   </section>
-);
+  );
+};
 
 // Thẻ danh mục: ảnh người mặc đồ của nhóm hàng. Chưa có ảnh người (photo) thì dùng ảnh sản phẩm cũ (image).
 const CategoryCard = ({ collection }) => {

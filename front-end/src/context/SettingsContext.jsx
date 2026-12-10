@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import api from '../utils/axiosClient';
+import { shippingRule } from '../utils/format';
 
 const SettingsContext = createContext(null);
 
@@ -19,7 +20,8 @@ export const SettingsProvider = ({ children }) => {
     return () => abort.abort();
   }, [reload]);
 
-  const value = useMemo(() => ({ settings, reload }), [settings, reload]);
+  const shipping = useMemo(() => shippingRule(settings), [settings]);
+  const value = useMemo(() => ({ settings, reload, shipping }), [settings, reload, shipping]);
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
 };
 export const useSettings = () => {

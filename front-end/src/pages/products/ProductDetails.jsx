@@ -7,7 +7,7 @@ import { useCart } from '../../context/CartContext';
 import { useToast } from '../../context/ToastContext';
 import { useCatalog } from '../../context/CatalogContext';
 import { useSettings } from '../../context/SettingsContext';
-import { money, discountPercent, salePrice, FREE_SHIP_THRESHOLD } from '../../utils/format';
+import { money, discountPercent, salePrice, shippingText } from '../../utils/format';
 import { collectionUrl } from '../../config/catalog';
 import { TruckIcon, CheckIcon } from '../../component/Icons';
 import ProductReviews from './ProductReviews';
@@ -21,7 +21,7 @@ const ProductDetails = () => {
   const { refreshCart } = useCart();
   const toast = useToast();
   const { collectionOf } = useCatalog();
-  const { settings } = useSettings();
+  const { settings, shipping } = useSettings();
 
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -273,7 +273,7 @@ const ProductDetails = () => {
             </div>
 
             <ul className="product-extra-info">
-              <li><TruckIcon size={18} /> Miễn phí giao hàng cho đơn từ {money(FREE_SHIP_THRESHOLD)}</li>
+              <li><TruckIcon size={18} /> {shippingText(shipping)}</li>
               <li><CheckIcon size={18} /> Được kiểm tra hàng trước khi nhận</li>
               <li><CheckIcon size={18} /> Hỗ trợ tư vấn chọn size</li>
             </ul>
@@ -299,7 +299,7 @@ const ProductDetails = () => {
           </Tab>
           <Tab eventKey="shipping" title="Giao hàng & đổi trả">
             <p style={{ whiteSpace: 'pre-line' }}>
-              {settings.shipping_note || `Phí giao hàng 30.000đ, miễn phí cho đơn từ ${money(FREE_SHIP_THRESHOLD)}.`}
+              {settings.shipping_note || shippingText(shipping)}
             </p>
             <p style={{ whiteSpace: 'pre-line' }}>
               {settings.return_policy || 'Liên hệ cửa hàng để được hỗ trợ đổi size hoặc đổi trả.'}

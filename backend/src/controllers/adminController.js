@@ -13,6 +13,14 @@ const listUsers = async (req, res) => {
     pagination: result.pagination });
 };
 
+const userDetail = async (req, res) => {
+  const row = await service.userDetail(parseId(req.params.id));
+
+  res.json({ success: true, data: { ...present.user(row), updated_at: row.updated_at,
+    order_count: Number(row.order_count), paid_total: row.paid_total,
+    last_order_at: row.last_order_at, review_count: Number(row.review_count) } });
+};
+
 const changeRole = async (req, res) => {
   const data = await service.changeRole(parseId(req.params.id), v.roleBody(req.body), actor(req));
 
@@ -62,6 +70,6 @@ const auditLogs = async (req, res) => {
   res.json({ success: true, data: result.items, pagination: result.pagination });
 };
 
-module.exports = { listUsers, changeRole, changeStatus, createStaff, createManager,
+module.exports = { listUsers, userDetail, changeRole, changeStatus, createStaff, createManager,
   resetPassword, auditLogs,
   settings, saveSettings };
