@@ -159,6 +159,7 @@ Khu quản trị dùng chung đường dẫn `/management` cho Manager và Admin
 - [docs/api-documentation.md](docs/api-documentation.md): danh sách API, quyền, body, mã lỗi
 - [docs/database-design.md](docs/database-design.md): 26 bảng, khóa ngoại, ràng buộc (sinh từ CSDL thật)
 - [docs/test-checklist.md](docs/test-checklist.md): checklist kiểm thử Buổi 18 và kết quả
+- [docs/deployment.md](docs/deployment.md): hướng dẫn deploy MySQL, Express, Vercel
 - [docs/postman/clothing-shop.postman_collection.json](docs/postman/clothing-shop.postman_collection.json): bộ Postman, chạy thư mục "00. Đăng nhập" trước
 
 ## Quy ước
