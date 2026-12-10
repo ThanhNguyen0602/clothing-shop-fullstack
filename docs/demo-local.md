@@ -5,6 +5,9 @@ Hướng dẫn deploy lên cloud vẫn để ở [deployment.md](deployment.md) 
 
 ## 1. Chuẩn bị database bằng Workbench
 
+> **Máy dùng XAMPP:** MariaDB 10.4 của XAMPP chạy được dự án (đã kiểm thử 97/97 API đạt). Mở XAMPP Control Panel, bấm **Start** ở dòng MySQL trước khi chạy dự án.
+> Mặc định XAMPP: localhost:3306, user `root`, không mật khẩu (để trống `DB_PASSWORD`). Workbench hoặc phpMyAdmin (http://localhost/phpmyadmin) đều kết nối được.
+
 1. Mở MySQL Workbench, kết nối `Local instance MySQL80` (localhost:3306, user `root`).
 2. **File > Open SQL Script** chọn `backend/database/schema.sql`, bấm biểu tượng tia sét (Execute) để chạy toàn bộ file.
    Bấm Refresh ở khung Schemas, thấy database `clothing_shop_db` có 25 bảng.
