@@ -22,7 +22,9 @@ Các bước dưới đây dùng chung cho mọi nhà cung cấp; tên nút bấ
 
 ## 2. Back-end Express
 
-Tạo Web Service từ repo GitHub:
+Trên Render có thể dùng Blueprint: **New > Blueprint**, chọn repo này; file `render.yaml` ở thư mục gốc đã khai báo sẵn dịch vụ, Render chỉ hỏi các biến còn trống (`DB_*`, `DB_SSL_CA`, `FRONTEND_URL`, `PUBLIC_API_ORIGIN`). `JWT_SECRET` được Render tự sinh.
+
+Hoặc tạo Web Service thủ công từ repo GitHub:
 
 | Mục | Giá trị |
 |---|---|
