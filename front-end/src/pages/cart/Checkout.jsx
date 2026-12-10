@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Container, Row, Col, Form, Button, Alert, Spinner } from 'react-bootstrap';
-import { useAuth } from '../../context/AuthContext';
-import { useCart } from '../../context/CartContext';
+import { useAuth } from '../../hooks/useAuth';
+import { useCart } from '../../hooks/useCart';
 import api, { apiError, imageSrc } from '../../utils/axiosClient';
 import { money, shippingFee, PAYMENT_METHOD } from '../../utils/format';
-import { useSettings } from '../../context/SettingsContext';
+import { useSettings } from '../../hooks/useSettings';
 
 const PHONE = /^0\d{9,10}$/;
 
@@ -21,7 +21,7 @@ const Checkout = () => {
   const [validated, setValidated] = useState(false);
   // Mã giảm giá: server kiểm tra trước (xem số tiền giảm) và tính lại khi tạo đơn.
   const [couponInput, setCouponInput] = useState('');
-  const [coupon, setCoupon] = useState(null);
+  const [appliedCoupon, setCoupon] = useState(null);
   const [couponError, setCouponError] = useState('');
   const [couponBusy, setCouponBusy] = useState(false);
   const [methods, setMethods] = useState(Object.keys(PAYMENT_METHOD));
@@ -76,10 +76,10 @@ const Checkout = () => {
 
   const { shipping: rule } = useSettings();
   const shipping = shippingFee(subtotal, rule);
+  // Mã chỉ còn hiệu lực khi tạm tính chưa đổi; giỏ đổi thì khách áp lại mã.
+  const coupon = appliedCoupon && appliedCoupon.subtotal === subtotal ? appliedCoupon : null;
   const discount = coupon ? Number(coupon.discount_amount) : 0;
 
-  // Giỏ đổi (tạm tính khác) thì số tiền giảm cũ không còn đúng: bỏ mã, khách áp lại.
-  useEffect(() => { setCoupon(null); }, [subtotal]);
 
   const applyCoupon = async () => {
     const code = couponInput.trim();
@@ -88,7 +88,7 @@ const Checkout = () => {
     setCouponError('');
     try {
       const response = await api.post('coupons/validate', { code, subtotal: String(subtotal) });
-      setCoupon(response.data.data);
+      setCoupon({ ...response.data.data, subtotal });
     } catch (err) {
       setCoupon(null);
       setCouponError(apiError(err));

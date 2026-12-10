@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Container, Row, Col, Button, Spinner, ProgressBar } from 'react-bootstrap';
 import api, { apiError, imageSrc } from '../../utils/axiosClient';
-import { useCart } from '../../context/CartContext';
-import { useToast } from '../../context/ToastContext';
+import { useCart } from '../../hooks/useCart';
+import { useToast } from '../../hooks/useToast';
 import { money, shippingFee } from '../../utils/format';
-import { useSettings } from '../../context/SettingsContext';
+import { useSettings } from '../../hooks/useSettings';
 import { TruckIcon } from '../../component/Icons';
 
 /** Thanh "mua thêm X để được miễn phí giao hàng". */

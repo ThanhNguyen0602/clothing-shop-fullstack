@@ -1,18 +1,15 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AuthContext } from './contexts';
 import api, { tokenStore } from '../utils/axiosClient';
-
-const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  // Không có token đã lưu thì không cần chờ khôi phục phiên.
+  const [loading, setLoading] = useState(() => Boolean(tokenStore.get() || tokenStore.refresh()));
 
   useEffect(() => {
     const abort = new AbortController();
-    if (!tokenStore.get() && !tokenStore.refresh()) {
-      setLoading(false);
-      return () => abort.abort();
-    }
+    if (!tokenStore.get() && !tokenStore.refresh()) return () => abort.abort();
     api.get('auth/me', { signal: abort.signal })
       .then(response => setUser(response.data.data))
       .catch(error => {
@@ -56,9 +53,4 @@ export const AuthProvider = ({ children }) => {
   }), [user, loading, login, register, logout]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-};
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (!context) throw new Error('useAuth phải được dùng bên trong AuthProvider');
-  return context;
 };

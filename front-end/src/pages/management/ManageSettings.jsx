@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Container, Form, Button, Alert, Card } from 'react-bootstrap';
 import api, { apiError } from '../../utils/axiosClient';
-import { useSettings } from '../../context/SettingsContext';
+import { useSettings } from '../../hooks/useSettings';
 
 const fields = {
   shop_name: 'Tên cửa hàng', contact_email: 'Email liên hệ', contact_phone: 'Số điện thoại',

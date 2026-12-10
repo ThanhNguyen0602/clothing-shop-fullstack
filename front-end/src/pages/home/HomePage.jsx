@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { productApi } from '../../services/productApi';
 import { bannerApi } from '../../services/bannerApi';
-import { useCatalog } from '../../context/CatalogContext';
+import { useCatalog } from '../../hooks/useCatalog';
 import { collectionUrl } from '../../config/catalog';
 import HeroSlider from '../../component/home/HeroSlider';
 import ProductGrid from '../../component/catalog/ProductGrid';
@@ -11,7 +11,7 @@ import {
   ArrowRightIcon, BagIcon, ExpandIcon, ShieldCheckIcon,
 } from '../../component/Icons';
 import { money } from '../../utils/format';
-import { useSettings } from '../../context/SettingsContext';
+import { useSettings } from '../../hooks/useSettings';
 import './HomePage.css';
 
 const HERO_IMAGE = 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1000&q=85';
@@ -92,10 +92,7 @@ const HomePage = () => {
   const [heroOk, setHeroOk] = useState(true);
   const [banners, setBanners] = useState(null); // null: đang tải, []: dùng hero tĩnh
 
-  const load = useCallback(signal => {
-    setLoading(true);
-    setFailed(false);
-    return Promise.all([
+  const fetchShelves = useCallback(signal => Promise.all([
       productApi.featured(8, signal, { sort: 'newest' }),
       productApi.featured(8, signal, { sort: 'best_selling' }),
       productApi.featured(8, signal, { onSale: true }),
@@ -104,14 +101,19 @@ const HomePage = () => {
         newest: newest.data || [], bestSelling: bestSelling.data || [], onSale: onSale.data || [],
       }))
       .catch(error => { if (error.code !== 'ERR_CANCELED') setFailed(true); })
-      .finally(() => { if (!signal?.aborted) setLoading(false); });
-  }, []);
+      .finally(() => { if (!signal?.aborted) setLoading(false); }), []);
+
+  const retry = () => {
+    setLoading(true);
+    setFailed(false);
+    fetchShelves();
+  };
 
   useEffect(() => {
     const abort = new AbortController();
-    load(abort.signal);
+    fetchShelves(abort.signal);
     return () => abort.abort();
-  }, [load]);
+  }, [fetchShelves]);
 
   useEffect(() => {
     const abort = new AbortController();
@@ -179,7 +181,7 @@ const HomePage = () => {
       {failed ? (
         <div className="empty-state">
           <p>Không tải được sản phẩm. Vui lòng thử lại sau ít phút.</p>
-          <Button variant="dark" onClick={() => load()}>Thử lại</Button>
+          <Button variant="dark" onClick={retry}>Thử lại</Button>
         </div>
       ) : (
         <>

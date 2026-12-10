@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Dropdown } from 'react-bootstrap';
-import { useAuth } from '../context/AuthContext';
-import { useSettings } from '../context/SettingsContext';
-import { useCart } from '../context/CartContext';
-import { useToast } from '../context/ToastContext';
+import { useAuth } from '../hooks/useAuth';
+import { useSettings } from '../hooks/useSettings';
+import { useCart } from '../hooks/useCart';
+import { useToast } from '../hooks/useToast';
 import { SearchIcon, CartIcon, UserIcon } from './Icons';
 
 const Header = () => {
@@ -17,10 +17,14 @@ const Header = () => {
   const toast = useToast();
   const isCustomer = user?.role === 'customer';
 
-  useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    setKeyword(location.pathname === '/products' ? params.get('search') || '' : '');
-  }, [location.pathname, location.search]);
+  // URL đổi thì ô tìm kiếm hiện lại từ khóa trên URL (cập nhật state ngay khi render, không cần effect).
+  const urlKeyword = location.pathname === '/products'
+    ? new URLSearchParams(location.search).get('search') || '' : '';
+  const [syncedKeyword, setSyncedKeyword] = useState(null);
+  if (syncedKeyword !== urlKeyword) {
+    setSyncedKeyword(urlKeyword);
+    setKeyword(urlKeyword);
+  }
 
   const search = event => {
     event.preventDefault();

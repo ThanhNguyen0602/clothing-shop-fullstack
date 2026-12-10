@@ -2,11 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { Container, Row, Col, Button, Form, Badge, Spinner, Alert, Tabs, Tab, Breadcrumb } from 'react-bootstrap';
 import api, { imageSrc, apiError } from '../../utils/axiosClient';
-import { useAuth } from '../../context/AuthContext';
-import { useCart } from '../../context/CartContext';
-import { useToast } from '../../context/ToastContext';
-import { useCatalog } from '../../context/CatalogContext';
-import { useSettings } from '../../context/SettingsContext';
+import { useAuth } from '../../hooks/useAuth';
+import { useCart } from '../../hooks/useCart';
+import { useToast } from '../../hooks/useToast';
+import { useCatalog } from '../../hooks/useCatalog';
+import { useSettings } from '../../hooks/useSettings';
 import { money, discountPercent, salePrice, shippingText } from '../../utils/format';
 import { collectionUrl } from '../../config/catalog';
 import { TruckIcon, CheckIcon } from '../../component/Icons';
@@ -23,9 +23,11 @@ const ProductDetails = () => {
   const { collectionOf } = useCatalog();
   const { settings, shipping } = useSettings();
 
-  const [product, setProduct] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  // Kết quả tải gắn với id: đổi sang sản phẩm khác thì tự về trạng thái đang tải.
+  const [result, setResult] = useState({ id: null, product: null, error: '' });
+  const loading = result.id !== id;
+  const product = loading ? null : result.product;
+  const error = loading ? '' : result.error;
   const [selectedImage, setSelectedImage] = useState('');
   const [selectedColor, setSelectedColor] = useState('');
   const [selectedSize, setSelectedSize] = useState('');
@@ -35,13 +37,10 @@ const ProductDetails = () => {
 
   useEffect(() => {
     const abort = new AbortController();
-    setLoading(true);
-    setError('');
-    setProduct(null);
     api.get(`products/${id}`, { signal: abort.signal })
       .then(response => {
         const data = response.data.data;
-        setProduct(data);
+        setResult({ id, product: data, error: '' });
         setSelectedImage(data.image || data.images?.[0]?.image_url || '');
         setSelectedColor('');
         setSelectedSize('');
@@ -50,9 +49,9 @@ const ProductDetails = () => {
       })
       .catch(err => {
         if (err.code === 'ERR_CANCELED') return;
-        setError(err.response?.status === 404 ? 'Không tìm thấy sản phẩm.' : 'Không thể tải thông tin sản phẩm.');
-      })
-      .finally(() => { if (!abort.signal.aborted) setLoading(false); });
+        setResult({ id, product: null,
+          error: err.response?.status === 404 ? 'Không tìm thấy sản phẩm.' : 'Không thể tải thông tin sản phẩm.' });
+      });
     return () => abort.abort();
   }, [id]);
 

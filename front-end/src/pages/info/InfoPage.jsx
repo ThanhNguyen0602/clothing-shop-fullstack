@@ -1,6 +1,6 @@
 import { Container } from 'react-bootstrap';
 import { shippingText } from '../../utils/format';
-import { useSettings } from '../../context/SettingsContext';
+import { useSettings } from '../../hooks/useSettings';
 const content = {
   about: [
     'Về TV Studio',

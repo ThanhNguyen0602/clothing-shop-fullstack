@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Container, Row, Col, Card, Alert, Table, Spinner } from 'react-bootstrap';
 import api, { apiError } from '../../utils/axiosClient';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../hooks/useAuth';
 import { money, orderStatus } from '../../utils/format';
 
 // Menu khu quản trị: Manager thấy nghiệp vụ bán hàng, Admin thấy thêm quản trị hệ thống.

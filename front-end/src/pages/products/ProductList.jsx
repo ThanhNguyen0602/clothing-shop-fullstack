@@ -1,7 +1,7 @@
 import { Container } from 'react-bootstrap';
 import { useSearchParams } from 'react-router-dom';
 import ProductBrowser from '../../component/catalog/ProductBrowser';
-import { useCatalog } from '../../context/CatalogContext';
+import { useCatalog } from '../../hooks/useCatalog';
 
 // Trang "Tất cả sản phẩm". Từ khóa tìm kiếm (?search=) chỉ hiện như một chip bộ lọc.
 // Tiêu đề h1 chỉ dành cho trình đọc màn hình.
