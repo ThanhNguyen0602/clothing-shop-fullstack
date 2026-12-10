@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Form, Button, Alert, Spinner } from "react-bootstrap";
 
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from '../../hooks/useAuth';
 import { apiError } from "../../utils/axiosClient";
 import AuthLayout from "../../component/auth/AuthLayout";
 import { getLoginDestination } from "../../utils/loginRedirect";

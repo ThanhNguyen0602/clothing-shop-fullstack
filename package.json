@@ -1,25 +1,27 @@
 {
-  "name": "app-project",
+  "name": "clothing-shop-fullstack",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Website bán quần áo TV Studio: Express + MySQL + React (Vite)",
   "scripts": {
     "dev": "concurrently \"npm run dev --prefix backend\" \"npm run dev --prefix front-end\"",
     "dev:backend": "npm run dev --prefix backend",
-    "dev:frontend": "npm run dev --prefix front-end"
+    "dev:frontend": "npm run dev --prefix front-end",
+    "test": "npm run test:api --prefix backend && npm test --prefix front-end",
+    "lint": "npm run lint --prefix front-end",
+    "build": "npm run build --prefix front-end"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ThanhNguyen0602/app-project.git"
+    "url": "git+https://github.com/ThanhNguyen0602/clothing-shop-fullstack.git"
   },
   "keywords": [],
-  "author": "",
+  "author": "Nhóm TV Studio (Thanh, Vinh, Hiếu)",
   "license": "ISC",
   "type": "commonjs",
   "bugs": {
-    "url": "https://github.com/ThanhNguyen0602/app-project/issues"
+    "url": "https://github.com/ThanhNguyen0602/clothing-shop-fullstack/issues"
   },
-  "homepage": "https://github.com/ThanhNguyen0602/app-project#readme",
+  "homepage": "https://github.com/ThanhNguyen0602/clothing-shop-fullstack#readme",
   "devDependencies": {
     "concurrently": "^10.0.6"
   }

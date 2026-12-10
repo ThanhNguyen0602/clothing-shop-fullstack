@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Alert, Button, Col, Form, Modal, Row } from 'react-bootstrap';
 import { bannerApi } from '../../services/bannerApi';
 import { apiError, imageSrc } from '../../utils/axiosClient';
-import { useToast } from '../../context/ToastContext';
+import { useToast } from '../../hooks/useToast';
 
 const TEXT_FIELDS = ['title', 'subtitle', 'badge_text', 'badge_color', 'link_url', 'button_text', 'text_position', 'text_theme'];
 const blank = {
@@ -27,16 +27,13 @@ const toForm = banner => (banner ? {
 
 /** Ô chọn ảnh có xem trước: ảnh mới chọn, hoặc ảnh đang lưu. */
 const ImageField = ({ id, label, hint, ratio, savedUrl, file, required, onChange }) => {
-  const [preview, setPreview] = useState('');
+  // Tạo link xem trước khi có file mới; effect chỉ thu hồi link cũ để giải phóng bộ nhớ.
+  const [preview, setPreview] = useState({ file: null, url: '' });
+  if (preview.file !== file) setPreview({ file, url: file ? URL.createObjectURL(file) : '' });
 
-  useEffect(() => {
-    if (!file) { setPreview(''); return undefined; }
-    const url = URL.createObjectURL(file);
-    setPreview(url);
-    return () => URL.revokeObjectURL(url); // giải phóng bộ nhớ khi đổi ảnh/đóng modal
-  }, [file]);
+  useEffect(() => () => { if (preview.url) URL.revokeObjectURL(preview.url); }, [preview.url]);
 
-  const source = preview || imageSrc(savedUrl);
+  const source = preview.url || imageSrc(savedUrl);
   return (
     <Form.Group controlId={id}>
       <Form.Label>{label}</Form.Label>

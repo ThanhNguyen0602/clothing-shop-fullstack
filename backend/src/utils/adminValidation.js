@@ -68,7 +68,10 @@ const staffBody = (body, fixedRole = null) => {
 };
 
 const SETTING_KEYS = ["shop_name", "contact_email", "contact_phone", "shop_address",
-  "shipping_note", "return_policy", "maintenance_mode", "maintenance_message"];
+  "shipping_note", "return_policy", "maintenance_mode", "maintenance_message",
+  "shipping_fee", "free_shipping_threshold", "payment_cod_enabled", "payment_online_enabled"];
+const MONEY_KEYS = ["shipping_fee", "free_shipping_threshold"];
+const SWITCH_KEYS = ["maintenance_mode", "payment_cod_enabled", "payment_online_enabled"];
 
 const settingsBody = (body) => {
   if (!body || typeof body !== "object" || Array.isArray(body) || !Object.keys(body).length ||
@@ -81,8 +84,13 @@ const settingsBody = (body) => {
       fail(400, `${key} phải là chuỗi tối đa 2000 ký tự`);
     }
 
-    if (key === "maintenance_mode" && !["true", "false"].includes(value)) {
-      fail(400, "maintenance_mode phải là \"true\" hoặc \"false\"");
+    if (SWITCH_KEYS.includes(key) && !["true", "false"].includes(value)) {
+      fail(400, `${key} phải là "true" hoặc "false"`);
+    }
+
+    if (MONEY_KEYS.includes(key) &&
+        (!/^\d{1,9}$/.test(value.trim()) || Number(value) > 100000000)) {
+      fail(400, `${key} phải là số tiền nguyên từ 0 đến 100.000.000`);
     }
 
     return [key, value.trim()];

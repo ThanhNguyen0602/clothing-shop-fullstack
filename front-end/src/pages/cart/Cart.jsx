@@ -2,14 +2,17 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Container, Row, Col, Button, Spinner, ProgressBar } from 'react-bootstrap';
 import api, { apiError, imageSrc } from '../../utils/axiosClient';
-import { useCart } from '../../context/CartContext';
-import { useToast } from '../../context/ToastContext';
-import { money, FREE_SHIP_THRESHOLD, shippingFee } from '../../utils/format';
+import { useCart } from '../../hooks/useCart';
+import { useToast } from '../../hooks/useToast';
+import { money, shippingFee } from '../../utils/format';
+import { useSettings } from '../../hooks/useSettings';
 import { TruckIcon } from '../../component/Icons';
 
 /** Thanh "mua thêm X để được miễn phí giao hàng". */
 export const FreeShipProgress = ({ subtotal }) => {
-  const left = Math.max(0, FREE_SHIP_THRESHOLD - subtotal);
+  const { shipping: rule } = useSettings();
+  if (!rule.fee || !rule.threshold) return null;
+  const left = Math.max(0, rule.threshold - subtotal);
   return (
     <div className="freeship">
       <p>
@@ -18,7 +21,7 @@ export const FreeShipProgress = ({ subtotal }) => {
           ? <>Mua thêm <strong>{money(left)}</strong> để được <strong>miễn phí giao hàng</strong></>
           : <>Đơn hàng của bạn được <strong>miễn phí giao hàng</strong></>}
       </p>
-      <ProgressBar now={Math.min(100, (subtotal / FREE_SHIP_THRESHOLD) * 100)} className="freeship__bar" />
+      <ProgressBar now={Math.min(100, (subtotal / rule.threshold) * 100)} className="freeship__bar" />
     </div>
   );
 };
@@ -54,7 +57,8 @@ const Cart = () => {
     run(item.id, () => api.delete(`cart/${item.id}`), 'Đã xóa sản phẩm khỏi giỏ');
   };
 
-  const shipping = shippingFee(subtotal);
+  const { shipping: rule } = useSettings();
+  const shipping = shippingFee(subtotal, rule);
   const hasProblem = items.some(item => item.status !== 'active' || Number(item.quantity) > Number(item.available_stock));
 
   return (

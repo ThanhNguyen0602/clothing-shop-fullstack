@@ -11,10 +11,35 @@ const DEFAULT_SETTINGS = {
   shipping_note: "Phí giao hàng tính theo phương thức vận chuyển khi đặt hàng.",
   return_policy: "Liên hệ cửa hàng để được xác nhận điều kiện đổi trả.",
   maintenance_mode: "false",
-  maintenance_message: "Cửa hàng đang bảo trì, vui lòng quay lại sau."
+  maintenance_message: "Cửa hàng đang bảo trì, vui lòng quay lại sau.",
+  shipping_fee: "30000",
+  free_shipping_threshold: "500000"
+};
+
+const PAYMENT_KEYS = { payment_cod_enabled: "COD", payment_online_enabled: "SIMULATED" };
+
+// Gop cai dat luu trong system_settings voi trang thai bat/tat cua payment_methods.
+const readSettings = async (db) => {
+  const rows = await model.listSettings(db);
+  const stored = Object.fromEntries(rows
+    .filter((row) => SETTING_KEYS.includes(row.setting_key) && !PAYMENT_KEYS[row.setting_key])
+    .map((row) => [row.setting_key, row.setting_value ?? ""]));
+  const switches = await model.paymentSwitches(db);
+
+  return { ...DEFAULT_SETTINGS, ...stored,
+    payment_cod_enabled: String(switches.COD ?? false),
+    payment_online_enabled: String(switches.SIMULATED ?? false) };
 };
 
 const listUsers = (query) => withTransaction((db) => model.listUsers(db, query));
+
+const userDetail = (id) => withTransaction(async (db) => {
+  const user = await model.userDetail(db, id);
+
+  if (!user) fail(404, "Không tìm thấy tài khoản");
+
+  return user;
+});
 
 // Admin khong tu doi vai tro/trang thai cua chinh minh de tranh tu khoa quyen quan tri.
 const target = async (db, id, actor) => {
@@ -64,27 +89,27 @@ const createStaff = async (data, actor) => {
   });
 };
 
-const settings = () => withTransaction(async (db) => {
-  const rows = await model.listSettings(db);
-  const stored = Object.fromEntries(rows.filter((row) => SETTING_KEYS.includes(row.setting_key))
-    .map((row) => [row.setting_key, row.setting_value ?? ""]));
-
-  return { ...DEFAULT_SETTINGS, ...stored };
-});
+const settings = () => withTransaction(readSettings);
 
 const saveSettings = (values, actor) => withTransaction(async (db) => {
+  const switches = await model.paymentSwitches(db);
+  const next = { COD: switches.COD, SIMULATED: switches.SIMULATED };
+
+  for (const [key, code] of Object.entries(PAYMENT_KEYS)) {
+    if (values[key] !== undefined) next[code] = values[key] === "true";
+  }
+
+  if (!next.COD && !next.SIMULATED) fail(400, "Phải bật ít nhất một phương thức thanh toán");
+
   for (const [key, value] of Object.entries(values)) {
-    await model.upsertSetting(db, key, value);
+    if (PAYMENT_KEYS[key]) await model.setPaymentStatus(db, PAYMENT_KEYS[key], value === "true");
+    else await model.upsertSetting(db, key, value);
   }
 
   await model.audit(db, actor, "UPDATE_SETTINGS", "SYSTEM_SETTINGS", null, null, values);
   resetMaintenanceCache();
 
-  const rows = await model.listSettings(db);
-
-  return { ...DEFAULT_SETTINGS, ...Object.fromEntries(rows
-    .filter((row) => SETTING_KEYS.includes(row.setting_key))
-    .map((row) => [row.setting_key, row.setting_value ?? ""])) };
+  return readSettings(db);
 });
 
 // Admin dat lai mat khau cho tai khoan khac; moi phien dang nhap (refresh token) cua ho bi huy.
@@ -106,6 +131,6 @@ const resetPassword = async (id, password, actor) => {
 
 const auditLogs = (query) => withTransaction((db) => model.listAudit(db, query));
 
-module.exports = { listUsers, changeRole, changeStatus, createStaff, settings, saveSettings,
+module.exports = { listUsers, userDetail, changeRole, changeStatus, createStaff, settings, saveSettings,
   resetPassword, auditLogs,
   DEFAULT_SETTINGS };

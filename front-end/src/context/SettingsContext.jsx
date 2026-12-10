@@ -1,7 +1,7 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { SettingsContext } from './contexts';
 import api from '../utils/axiosClient';
-
-const SettingsContext = createContext(null);
+import { shippingRule } from '../utils/format';
 
 // Thông tin cửa hàng do Admin cấu hình. Chưa tải được thì giao diện dùng nội dung mặc định.
 export const SettingsProvider = ({ children }) => {
@@ -19,11 +19,7 @@ export const SettingsProvider = ({ children }) => {
     return () => abort.abort();
   }, [reload]);
 
-  const value = useMemo(() => ({ settings, reload }), [settings, reload]);
+  const shipping = useMemo(() => shippingRule(settings), [settings]);
+  const value = useMemo(() => ({ settings, reload, shipping }), [settings, reload, shipping]);
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
-};
-export const useSettings = () => {
-  const context = useContext(SettingsContext);
-  if (!context) throw new Error('useSettings phải được dùng bên trong SettingsProvider');
-  return context;
 };

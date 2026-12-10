@@ -2,8 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Container, Row, Col, Form, Button } from 'react-bootstrap';
 import api, { apiError } from '../../utils/axiosClient';
-import { useAuth } from '../../context/AuthContext';
-import { useToast } from '../../context/ToastContext';
+import { useAuth } from '../../hooks/useAuth';
+import { useToast } from '../../hooks/useToast';
+import MyReviews from '../../component/reviews/MyReviews';
 import './Profile.css';
 
 const emptyAddress = { recipient_name: '', phone: '', address: '', is_default: false };
@@ -23,7 +24,7 @@ const Profile = () => {
   const isCustomer = user?.role === 'customer';
   const tabs = [
     { key: 'info', label: 'Thông tin cá nhân' },
-    ...(isCustomer ? [{ key: 'addresses', label: 'Sổ địa chỉ' }] : []),
+    ...(isCustomer ? [{ key: 'addresses', label: 'Sổ địa chỉ' }, { key: 'reviews', label: 'Đánh giá của tôi' }] : []),
     { key: 'password', label: 'Đổi mật khẩu' },
   ];
   // Mục đang mở nằm trên URL (?tab=) nên F5 hoặc nút Back không bị mất.
@@ -188,6 +189,14 @@ const Profile = () => {
                 <Col xs={12}><Button type="submit" variant="dark">Thêm địa chỉ</Button></Col>
               </Row>
             </Form>
+          </section>
+        )}
+
+        {tab === 'reviews' && (
+          <section className="profile-panel">
+            <h1>Đánh giá của tôi</h1>
+            <p className="profile-panel__hint">Sửa hoặc xóa đánh giá đã viết. Đánh giá bị cửa hàng ẩn vẫn hiện ở đây kèm lý do.</p>
+            <MyReviews />
           </section>
         )}
 

@@ -104,5 +104,33 @@ const listAudit = async (db, { page, limit, action }) => {
   return { items: rows.slice(0, limit), pagination: { page, limit, has_next: rows.length > limit } };
 };
 
-module.exports = { listUsers, lockUser, setRole, setStatus, insertUser, audit, setPassword, listAudit,
+// Buoi 15: ho so quan ly 1 tai khoan, kem so lieu don hang (khong tra mat khau, token).
+const userDetail = async (db, id) => {
+  const [rows] = await db.execute(
+    `SELECT u.id, u.full_name, u.email, u.phone, u.avatar, u.status, r.name AS role,
+       u.created_at, u.updated_at,
+       (SELECT COUNT(*) FROM orders o WHERE o.user_id = u.id) AS order_count,
+       (SELECT COALESCE(SUM(o.total_amount), 0) FROM orders o
+         WHERE o.user_id = u.id AND o.payment_status = 'PAID') AS paid_total,
+       (SELECT MAX(o.created_at) FROM orders o WHERE o.user_id = u.id) AS last_order_at,
+       (SELECT COUNT(*) FROM reviews rv WHERE rv.user_id = u.id) AS review_count
+     FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = ?`, [id]);
+
+  return rows[0];
+};
+
+// Bat/tat phuong thuc thanh toan: nguon du lieu la bang payment_methods (Checkout doc bang nay).
+const paymentSwitches = async (db) => {
+  const [rows] = await db.execute(`SELECT code, status FROM payment_methods
+    WHERE code IN ('COD', 'SIMULATED')`);
+
+  return Object.fromEntries(rows.map((row) => [row.code, row.status === "ACTIVE"]));
+};
+
+const setPaymentStatus = async (db, code, active) => {
+  await db.execute("UPDATE payment_methods SET status = ? WHERE code = ?",
+    [active ? "ACTIVE" : "INACTIVE", code]);
+};
+
+module.exports = { paymentSwitches, setPaymentStatus, listUsers, userDetail, lockUser, setRole, setStatus, insertUser, audit, setPassword, listAudit,
   listSettings, upsertSetting };

@@ -3,27 +3,30 @@ import { useCallback, useEffect, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { productApi } from '../../services/productApi';
 import { bannerApi } from '../../services/bannerApi';
-import { useCatalog } from '../../context/CatalogContext';
+import { useCatalog } from '../../hooks/useCatalog';
 import { collectionUrl } from '../../config/catalog';
 import HeroSlider from '../../component/home/HeroSlider';
 import ProductGrid from '../../component/catalog/ProductGrid';
 import {
   ArrowRightIcon, BagIcon, ExpandIcon, ShieldCheckIcon,
 } from '../../component/Icons';
-import { money, FREE_SHIP_THRESHOLD } from '../../utils/format';
+import { money } from '../../utils/format';
+import { useSettings } from '../../hooks/useSettings';
 import './HomePage.css';
 
 const HERO_IMAGE = 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1000&q=85';
 
 const PERKS = [
-  { key: 'delivery', Icon: BagIcon, title: ['Miễn phí', 'giao hàng'], text: `Cho đơn từ ${money(FREE_SHIP_THRESHOLD)}`, to: '/shipping' },
+  { key: 'delivery', Icon: BagIcon, title: ['Miễn phí', 'giao hàng'], text: rule => (rule.threshold && rule.fee ? `Cho đơn từ ${money(rule.threshold)}` : 'Xem chính sách giao hàng'), to: '/shipping' },
   { key: 'check', Icon: ShieldCheckIcon, title: ['Kiểm tra', 'trước khi nhận'], text: 'Thanh toán khi nhận hàng', to: '/faq' },
   { key: 'size', Icon: ExpandIcon, title: ['Hỗ trợ', 'đổi size'], text: 'Tư vấn chọn size miễn phí', to: '/returns' },
 ];
 
 // Khối cam kết: ba dòng chữ, không ảnh, để ảnh người ở khối danh mục được nổi bật.
 // hm-perks--noel: giao diện Giáng sinh; hết mùa lễ thì xoá class này.
-const PerkSection = () => (
+const PerkSection = () => {
+  const { shipping } = useSettings();
+  return (
   <section className="hm-section hm-perks hm-perks--noel" aria-labelledby="perks-title">
     <h2 id="perks-title" className="hm-title">Dịch vụ &amp; cam kết</h2>
     <ul className="hm-perks__list">
@@ -32,14 +35,15 @@ const PerkSection = () => (
           <Link to={to} className="hm-perk">
             <Icon className="hm-perk__icon" strokeWidth="1.5" aria-hidden="true" />
             <h3>{title.join(' ')}</h3>
-            <p>{text}</p>
+            <p>{typeof text === 'function' ? text(shipping) : text}</p>
             <span className="hm-perk__more">Xem chi tiết</span>
           </Link>
         </li>
       ))}
     </ul>
   </section>
-);
+  );
+};
 
 // Thẻ danh mục: ảnh người mặc đồ của nhóm hàng. Chưa có ảnh người (photo) thì dùng ảnh sản phẩm cũ (image).
 const CategoryCard = ({ collection }) => {
@@ -88,10 +92,7 @@ const HomePage = () => {
   const [heroOk, setHeroOk] = useState(true);
   const [banners, setBanners] = useState(null); // null: đang tải, []: dùng hero tĩnh
 
-  const load = useCallback(signal => {
-    setLoading(true);
-    setFailed(false);
-    return Promise.all([
+  const fetchShelves = useCallback(signal => Promise.all([
       productApi.featured(8, signal, { sort: 'newest' }),
       productApi.featured(8, signal, { sort: 'best_selling' }),
       productApi.featured(8, signal, { onSale: true }),
@@ -100,14 +101,19 @@ const HomePage = () => {
         newest: newest.data || [], bestSelling: bestSelling.data || [], onSale: onSale.data || [],
       }))
       .catch(error => { if (error.code !== 'ERR_CANCELED') setFailed(true); })
-      .finally(() => { if (!signal?.aborted) setLoading(false); });
-  }, []);
+      .finally(() => { if (!signal?.aborted) setLoading(false); }), []);
+
+  const retry = () => {
+    setLoading(true);
+    setFailed(false);
+    fetchShelves();
+  };
 
   useEffect(() => {
     const abort = new AbortController();
-    load(abort.signal);
+    fetchShelves(abort.signal);
     return () => abort.abort();
-  }, [load]);
+  }, [fetchShelves]);
 
   useEffect(() => {
     const abort = new AbortController();
@@ -175,7 +181,7 @@ const HomePage = () => {
       {failed ? (
         <div className="empty-state">
           <p>Không tải được sản phẩm. Vui lòng thử lại sau ít phút.</p>
-          <Button variant="dark" onClick={() => load()}>Thử lại</Button>
+          <Button variant="dark" onClick={retry}>Thử lại</Button>
         </div>
       ) : (
         <>

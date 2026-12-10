@@ -36,10 +36,7 @@ const readFilters = params => ({
 const ProductBrowser = ({ scope = null, categories = [], ready = true }) => {
   const [params, setParams] = useSearchParams();
   const filters = useMemo(() => readFilters(params), [params]);
-  const [products, setProducts] = useState([]);
-  const [pagination, setPagination] = useState({ total: 0, pages: 0 });
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [result, setResult] = useState({ key: null, products: [], pagination: { total: 0, pages: 0 }, error: '' });
   const [showFilters, setShowFilters] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const topRef = useRef(null);
@@ -68,27 +65,30 @@ const ProductBrowser = ({ scope = null, categories = [], ready = true }) => {
 
   const queryKey = JSON.stringify(query);
 
+  // Kết quả gắn với khóa truy vấn: đổi bộ lọc hoặc bấm "Thử lại" thì tự chuyển sang đang tải.
+  const requestKey = `${queryKey}#${reloadKey}`;
+  const emptyScope = Boolean(scopeIds && !scopeIds.length);
+  const loading = !emptyScope && (!ready || result.key !== requestKey);
+  const products = emptyScope ? [] : result.products;
+  const pagination = emptyScope ? { total: 0, pages: 0 } : result.pagination;
+  const error = loading ? '' : result.error;
+
   useEffect(() => {
-    if (!ready) return undefined;
-    if (scopeIds && !scopeIds.length) {
-      setProducts([]);
-      setPagination({ total: 0, pages: 0 });
-      setLoading(false);
-      return undefined;
-    }
+    if (!ready || emptyScope) return undefined;
     const abort = new AbortController();
-    setLoading(true);
-    setError('');
     const request = query.q ? productApi.list : productApi.browse;
     request(JSON.parse(queryKey), abort.signal)
-      .then(data => {
-        setProducts(data.data || []);
-        setPagination({ total: data.pagination?.total || 0, pages: data.pagination?.pages || 0 });
-      })
-      .catch(err => { if (err.code !== 'ERR_CANCELED') setError(apiError(err)); })
-      .finally(() => { if (!abort.signal.aborted) setLoading(false); });
+      .then(data => setResult({
+        key: requestKey,
+        products: data.data || [],
+        pagination: { total: data.pagination?.total || 0, pages: data.pagination?.pages || 0 },
+        error: '',
+      }))
+      .catch(err => {
+        if (err.code !== 'ERR_CANCELED') setResult(current => ({ ...current, key: requestKey, error: apiError(err) }));
+      });
     return () => abort.abort();
-  }, [queryKey, ready, scopeIds, reloadKey, query.q]);
+  }, [queryKey, requestKey, ready, emptyScope, query.q]);
 
   /** Cập nhật một hoặc nhiều tham số; đổi bộ lọc thì quay về trang 1. */
   const update = (changes, { resetPage = true } = {}) => {

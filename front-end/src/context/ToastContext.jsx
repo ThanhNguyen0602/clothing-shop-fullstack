@@ -1,8 +1,8 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { ToastContext } from './contexts';
 import { Toast, ToastContainer } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 
-const ToastContext = createContext(null);
 let nextId = 1;
 
 // Thông báo nổi ở góc màn hình, tự tắt sau vài giây (thay cho Alert cố định).
@@ -48,10 +48,4 @@ export const ToastProvider = ({ children }) => {
       </ToastContainer>
     </ToastContext.Provider>
   );
-};
-
-export const useToast = () => {
-  const context = useContext(ToastContext);
-  if (!context) throw new Error('useToast phải được dùng bên trong ToastProvider');
-  return context;
 };

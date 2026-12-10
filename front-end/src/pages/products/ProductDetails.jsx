@@ -2,12 +2,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { Container, Row, Col, Button, Form, Badge, Spinner, Alert, Tabs, Tab, Breadcrumb } from 'react-bootstrap';
 import api, { imageSrc, apiError } from '../../utils/axiosClient';
-import { useAuth } from '../../context/AuthContext';
-import { useCart } from '../../context/CartContext';
-import { useToast } from '../../context/ToastContext';
-import { useCatalog } from '../../context/CatalogContext';
-import { useSettings } from '../../context/SettingsContext';
-import { money, discountPercent, salePrice, FREE_SHIP_THRESHOLD } from '../../utils/format';
+import { useAuth } from '../../hooks/useAuth';
+import { useCart } from '../../hooks/useCart';
+import { useToast } from '../../hooks/useToast';
+import { useCatalog } from '../../hooks/useCatalog';
+import { useSettings } from '../../hooks/useSettings';
+import { money, discountPercent, salePrice, shippingText } from '../../utils/format';
 import { collectionUrl } from '../../config/catalog';
 import { TruckIcon, CheckIcon } from '../../component/Icons';
 import ProductReviews from './ProductReviews';
@@ -21,11 +21,13 @@ const ProductDetails = () => {
   const { refreshCart } = useCart();
   const toast = useToast();
   const { collectionOf } = useCatalog();
-  const { settings } = useSettings();
+  const { settings, shipping } = useSettings();
 
-  const [product, setProduct] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  // Kết quả tải gắn với id: đổi sang sản phẩm khác thì tự về trạng thái đang tải.
+  const [result, setResult] = useState({ id: null, product: null, error: '' });
+  const loading = result.id !== id;
+  const product = loading ? null : result.product;
+  const error = loading ? '' : result.error;
   const [selectedImage, setSelectedImage] = useState('');
   const [selectedColor, setSelectedColor] = useState('');
   const [selectedSize, setSelectedSize] = useState('');
@@ -35,13 +37,10 @@ const ProductDetails = () => {
 
   useEffect(() => {
     const abort = new AbortController();
-    setLoading(true);
-    setError('');
-    setProduct(null);
     api.get(`products/${id}`, { signal: abort.signal })
       .then(response => {
         const data = response.data.data;
-        setProduct(data);
+        setResult({ id, product: data, error: '' });
         setSelectedImage(data.image || data.images?.[0]?.image_url || '');
         setSelectedColor('');
         setSelectedSize('');
@@ -50,9 +49,9 @@ const ProductDetails = () => {
       })
       .catch(err => {
         if (err.code === 'ERR_CANCELED') return;
-        setError(err.response?.status === 404 ? 'Không tìm thấy sản phẩm.' : 'Không thể tải thông tin sản phẩm.');
-      })
-      .finally(() => { if (!abort.signal.aborted) setLoading(false); });
+        setResult({ id, product: null,
+          error: err.response?.status === 404 ? 'Không tìm thấy sản phẩm.' : 'Không thể tải thông tin sản phẩm.' });
+      });
     return () => abort.abort();
   }, [id]);
 
@@ -273,7 +272,7 @@ const ProductDetails = () => {
             </div>
 
             <ul className="product-extra-info">
-              <li><TruckIcon size={18} /> Miễn phí giao hàng cho đơn từ {money(FREE_SHIP_THRESHOLD)}</li>
+              <li><TruckIcon size={18} /> {shippingText(shipping)}</li>
               <li><CheckIcon size={18} /> Được kiểm tra hàng trước khi nhận</li>
               <li><CheckIcon size={18} /> Hỗ trợ tư vấn chọn size</li>
             </ul>
@@ -299,7 +298,7 @@ const ProductDetails = () => {
           </Tab>
           <Tab eventKey="shipping" title="Giao hàng & đổi trả">
             <p style={{ whiteSpace: 'pre-line' }}>
-              {settings.shipping_note || `Phí giao hàng 30.000đ, miễn phí cho đơn từ ${money(FREE_SHIP_THRESHOLD)}.`}
+              {settings.shipping_note || shippingText(shipping)}
             </p>
             <p style={{ whiteSpace: 'pre-line' }}>
               {settings.return_policy || 'Liên hệ cửa hàng để được hỗ trợ đổi size hoặc đổi trả.'}

@@ -99,5 +99,20 @@ const management = async (db, page, limit) => {
     pagination: { page, limit, has_next: rows.length > limit } };
 };
 
+// Buoi 16: danh gia cua chinh Customer, ke ca HIDDEN va ly do an.
+const mine = async (db, userId, page, limit) => {
+  const [rows] = await db.execute(`SELECT r.id, r.product_id, r.order_item_id,
+    r.rating, r.title, r.content, r.status, r.moderation_reason, r.created_at,
+    oi.product_name, o.id AS order_id, o.order_code FROM reviews r
+    JOIN order_items oi ON oi.id = r.order_item_id
+    JOIN orders o ON o.id = oi.order_id
+    WHERE r.user_id = ? AND o.user_id = ?
+    ORDER BY r.id DESC LIMIT ? OFFSET ?`,
+    [userId, userId, String(limit + 1), String((page - 1) * limit)]);
+
+  return { items: rows.slice(0, limit),
+    pagination: { page, limit, has_next: rows.length > limit } };
+};
+
 module.exports = { publicProduct, list, purchase, purchaseInOrder, existing, insert,
-  lock, update, dependencies, remove, moderate, management };
+  lock, update, dependencies, remove, moderate, management, mine };

@@ -39,10 +39,8 @@ const moderate = async (req, res) => {
 
   const status = v.choice(typeof req.body.status === "string"
     ? req.body.status.toUpperCase() : req.body.status, ["VISIBLE", "HIDDEN"]);
-  const reason = status === "HIDDEN"
-    ? (req.body.reason == null || req.body.reason === ""
-      ? "Ẩn bởi quản lý" : v.text(req.body.reason, 1000))
-    : null;
+  // Buoi 16: an danh gia bat buoc co ly do de Customer biet vi sao.
+  const reason = status === "HIDDEN" ? v.text(req.body.reason, 1000) : null;
   const data = await service.moderate(parseId(req.params.id), status, reason);
 
   res.json({ success: true, data: { ...data, status: status.toLowerCase() } });
@@ -56,4 +54,12 @@ const management = async (req, res) => {
     pagination: result.pagination });
 };
 
-module.exports = { list, create, edit, remove, moderate, management };
+// GET /api/reviews/my-reviews: ID Customer chi lay tu token, khong nhan user_id tren query.
+const mine = async (req, res) => {
+  const { page, limit } = v.page(req.query);
+  const data = await service.mine(req.user.id, page, limit);
+
+  res.json({ success: true, data: { ...data, items: data.items.map(present.review) } });
+};
+
+module.exports = { list, create, edit, remove, moderate, management, mine };

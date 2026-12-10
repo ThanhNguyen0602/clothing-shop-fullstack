@@ -31,7 +31,11 @@ app.disable("x-powered-by");
 // Header bao mat (X-Frame-Options, X-Content-Type-Options, HSTS...). Anh /uploads duoc
 // front-end (cong khac) hien thi nen cho phep cross-origin cho tai nguyen tinh.
 app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
-app.use(cors({ origin: process.env.FRONTEND_URL }));
+// FRONTEND_URL co the gom nhieu dia chi, cach nhau dau phay (vd localhost va ban deploy Vercel).
+const allowedOrigins = (process.env.FRONTEND_URL || "").split(",").map((url) => url.trim())
+  .filter(Boolean);
+
+app.use(cors({ origin: allowedOrigins.length > 1 ? allowedOrigins : allowedOrigins[0] }));
 app.use(express.json({ limit: "100kb" }));
 
 // Anh san pham da upload (buoi 13–14); ten file do server sinh.

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Form, Button } from 'react-bootstrap';
 import { PRICE_RANGES } from '../../config/catalog';
 import { ChevronDown } from '../Icons';
@@ -23,10 +23,13 @@ const FilterSection = ({ title, children, defaultOpen = true }) => {
  */
 const FilterPanel = ({ filters, categoryOptions, allCategoriesLabel, onChange }) => {
   const [range, setRange] = useState({ min: filters.minPrice, max: filters.maxPrice });
-
-  useEffect(() => {
+  // URL đổi khoảng giá (bấm Back, xóa bộ lọc) thì ô nhập hiện lại giá trị trên URL.
+  const urlRange = `${filters.minPrice}-${filters.maxPrice}`;
+  const [syncedRange, setSyncedRange] = useState(urlRange);
+  if (syncedRange !== urlRange) {
+    setSyncedRange(urlRange);
     setRange({ min: filters.minPrice, max: filters.maxPrice });
-  }, [filters.minPrice, filters.maxPrice]);
+  }
 
   const applyRange = event => {
     event.preventDefault();
