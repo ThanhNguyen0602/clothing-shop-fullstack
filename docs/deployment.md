@@ -1,4 +1,6 @@
-# Hướng dẫn deploy (Buổi 19)
+# Hướng dẫn deploy (Buổi 19, tham khảo)
+
+> Nhóm hiện demo trên máy cá nhân với MySQL Workbench: xem [demo-local.md](demo-local.md). Tài liệu này dùng khi cần đưa website lên Internet.
 
 Mô hình: **MySQL trên cloud** ← **Express API** (dịch vụ Node.js) ← **React Vite trên Vercel**.
 Các bước dưới đây dùng chung cho mọi nhà cung cấp; tên nút bấm có thể khác đôi chút.
@@ -22,9 +24,7 @@ Các bước dưới đây dùng chung cho mọi nhà cung cấp; tên nút bấ
 
 ## 2. Back-end Express
 
-Trên Render có thể dùng Blueprint: **New > Blueprint**, chọn repo này; file `render.yaml` ở thư mục gốc đã khai báo sẵn dịch vụ, Render chỉ hỏi các biến còn trống (`DB_*`, `DB_SSL_CA`, `FRONTEND_URL`, `PUBLIC_API_ORIGIN`). `JWT_SECRET` được Render tự sinh.
-
-Hoặc tạo Web Service thủ công từ repo GitHub:
+Tạo Web Service từ repo GitHub:
 
 | Mục | Giá trị |
 |---|---|
