@@ -17,7 +17,8 @@
     "migrate": "node src/seeders/migrate.js",
     "seed:variants": "node src/seeders/variantSeeder.js",
     "cleanup:non-fashion": "node src/seeders/cleanupNonFashion.js",
-    "images:samples": "node src/seeders/refreshSampleImages.js"
+    "images:samples": "node src/seeders/refreshSampleImages.js",
+    "test:api": "node tests/api-smoke.mjs"
   },
   "keywords": [],
   "author": "",
