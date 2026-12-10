@@ -19,11 +19,26 @@ const ownOrder = async (db, id, userId) => {
   return order;
 };
 
+// Buoi 16: anh chup don va cac giao dich; khong tra dia chi, so dien thoai, ghi chu noi bo.
+const snapshot = async (db, order) => ({
+  order_id: order.id, payment_method: order.payment_method,
+  order_status: order.order_status, payment_status: order.payment_status,
+  total_amount: order.total_amount,
+  attempts: await payments.attempts(db, order.id)
+});
+
 const list = (id, userId) => withTransaction(async (db) => {
   const order = await ownOrder(db, id, userId);
 
-  return { order_id: id, payment_status: order.payment_status,
-    attempts: await payments.attempts(db, id) };
+  return snapshot(db, order);
+});
+
+const management = (id) => withTransaction(async (db) => {
+  const order = await orders.lock(db, id);
+
+  if (!order) fail(404, "Không tìm thấy đơn hàng");
+
+  return snapshot(db, order);
 });
 
 const create = (id, userId) => withTransaction(async (db) => {
@@ -98,19 +113,4 @@ const collectCod = (id) => withTransaction(async (db) => {
   return { id, payment_status: "PAID" };
 });
 
-// Front-end (trang chi tiet don) chi gui ket qua: tao (hoac dung lai) phien thanh toan
-// cua Customer roi ghi ket qua ngay. Thanh toan loi thi lan sau tao phien moi.
-const simulateForCustomer = async (id, userId, result) => {
-  const attempt = await create(id, userId);
-  const status = result === "success" ? "SUCCESS" : "FAILED";
-
-  await simulate(id, attempt.transaction_code, status, userId);
-
-  return withTransaction(async (db) => {
-    const order = await ownOrder(db, id, userId);
-
-    return { order_id: id, result, payment_status: order.payment_status.toLowerCase() };
-  });
-};
-
-module.exports = { list, create, simulate, collectCod, simulateForCustomer };
+module.exports = { list, management, create, simulate, collectCod };

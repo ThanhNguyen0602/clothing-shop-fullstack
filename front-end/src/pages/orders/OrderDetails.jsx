@@ -7,6 +7,7 @@ import { useToast } from '../../context/ToastContext';
 import { useCart } from '../../context/CartContext';
 import { money, dateTime, ORDER_STEPS, orderStatus, PAYMENT_METHOD } from '../../utils/format';
 import { OrderStatusBadge, PaymentStatusBadge } from '../../component/OrderBadges';
+import OrderPayment from '../../component/payments/OrderPayment';
 
 // Thanh tiến trình đơn hàng: mỗi bước lấy thời điểm từ lịch sử trạng thái.
 const OrderProgress = ({ order }) => {
@@ -165,20 +166,6 @@ const OrderDetails = () => {
     if (failed.length < order.items.length) navigate('/cart');
   };
 
-  const pay = async result => {
-    setBusy(true);
-    try {
-      await api.post(`payments/${id}/simulate`, { result });
-      if (result === 'success') toast.success('Thanh toán thành công');
-      else toast.error('Thanh toán thất bại, bạn có thể thử lại');
-      await refresh();
-    } catch (err) {
-      toast.error(apiError(err));
-    } finally {
-      setBusy(false);
-    }
-  };
-
   if (error) {
     return (
       <Container className="py-4">
@@ -193,7 +180,6 @@ const OrderDetails = () => {
   const directCancel = order.status === 'pending' && order.payment_status !== 'paid';
   const canCancel = isCustomer && !request && ['pending', 'confirmed', 'preparing'].includes(order.status);
   const canReorder = isCustomer && ['completed', 'cancelled', 'refunded', 'delivered'].includes(order.status);
-  const canPay = isCustomer && order.payment_method === 'simulated' && order.status !== 'cancelled' && order.payment_status !== 'paid';
 
   return (
     <Container className="order-detail-page py-4">
@@ -239,19 +225,6 @@ const OrderDetails = () => {
 
       <section className="checkout-card mb-4"><OrderProgress order={order} /></section>
 
-      {canPay && (
-        <Alert variant="warning" className="order-pay no-print">
-          <div>
-            <strong>Đơn hàng chưa được thanh toán</strong>
-            <p className="mb-0">Cổng thanh toán mô phỏng dùng cho đồ án, không chuyển tiền thật.</p>
-          </div>
-          <div className="d-flex gap-2">
-            <Button variant="dark" disabled={busy} onClick={() => pay('success')}>Thanh toán thành công</Button>
-            <Button variant="outline-danger" disabled={busy} onClick={() => pay('failed')}>Mô phỏng thất bại</Button>
-          </div>
-        </Alert>
-      )}
-
       <Row className="g-4">
         <Col lg={8}>
           <section className="checkout-card">
@@ -290,6 +263,10 @@ const OrderDetails = () => {
             <p className="mb-2">{PAYMENT_METHOD[order.payment_method] || order.payment_method}</p>
             <PaymentStatusBadge status={order.payment_status} />
           </section>
+
+          {order.payment_method === 'simulated' && (
+            <OrderPayment key={`${order.status}-${order.payment_status}`} orderId={id} isCustomer={isCustomer} onChanged={refresh} />
+          )}
 
           {!isCustomer && note !== null && (
             <section className="checkout-card mt-4 no-print">
