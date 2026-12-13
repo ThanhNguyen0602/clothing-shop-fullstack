@@ -91,7 +91,16 @@ const createStaff = async (data, actor) => {
 
 const settings = () => withTransaction(readSettings);
 
-const saveSettings = (values, actor) => withTransaction(async (db) => {
+const saveSettings = async (values, actor) => {
+  const saved = await withTransaction((db) => writeSettings(db, values, actor));
+
+  // Reset sau khi commit: request chen vao luc nay chac chan doc duoc gia tri moi.
+  resetMaintenanceCache();
+
+  return saved;
+};
+
+const writeSettings = async (db, values, actor) => {
   const switches = await model.paymentSwitches(db);
   const next = { COD: switches.COD, SIMULATED: switches.SIMULATED };
 
@@ -107,10 +116,9 @@ const saveSettings = (values, actor) => withTransaction(async (db) => {
   }
 
   await model.audit(db, actor, "UPDATE_SETTINGS", "SYSTEM_SETTINGS", null, null, values);
-  resetMaintenanceCache();
 
   return readSettings(db);
-});
+};
 
 // Admin dat lai mat khau cho tai khoan khac; moi phien dang nhap (refresh token) cua ho bi huy.
 const resetPassword = async (id, password, actor) => {

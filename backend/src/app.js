@@ -35,13 +35,16 @@ app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
 const allowedOrigins = (process.env.FRONTEND_URL || "").split(",").map((url) => url.trim())
   .filter(Boolean);
 
+// Thieu FRONTEND_URL thi cors() se cho MOI domain goi API: dung server ngay de sua .env.
+if (!allowedOrigins.length) {
+  throw new Error("Thiếu FRONTEND_URL trong .env (domain front-end được phép gọi API)");
+}
+
 app.use(cors({ origin: allowedOrigins.length > 1 ? allowedOrigins : allowedOrigins[0] }));
 app.use(express.json({ limit: "100kb" }));
 
 // Anh san pham da upload (buoi 13–14); ten file do server sinh.
 app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
-// Anh minh hoa cho du lieu mau (seeder).
-app.use("/samples", express.static(path.join(__dirname, "../public/samples")));
 
 app.get("/", (req, res) => {
   res.json({ message: "E-commerce API is running" });

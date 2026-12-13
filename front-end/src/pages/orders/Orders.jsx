@@ -14,18 +14,38 @@ const TABS = [
   { key: 'cancelled', label: 'Đã hủy' },
 ];
 
+// Tải từng trang 20 đơn (mới nhất trước); backend báo còn trang sau qua pagination.has_next.
+const PAGE_SIZE = 20;
+const fetchOrders = page => api.get('orders/my-orders', { params: { page, limit: PAGE_SIZE } })
+  .then(response => ({ rows: response.data.data || [], hasNext: Boolean(response.data.pagination?.has_next) }));
+
 const Orders = () => {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [tab, setTab] = useState('all');
+  const [page, setPage] = useState(1);
+  const [hasNext, setHasNext] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
 
   useEffect(() => {
-    api.get('orders/my-orders')
-      .then(response => setItems(response.data.data || []))
+    fetchOrders(1)
+      .then(({ rows, hasNext: more }) => { setItems(rows); setHasNext(more); })
       .catch(err => setError(apiError(err)))
       .finally(() => setLoading(false));
   }, []);
+
+  const loadMore = () => {
+    setLoadingMore(true);
+    fetchOrders(page + 1)
+      .then(({ rows, hasNext: more }) => {
+        setItems(current => [...current, ...rows]);
+        setHasNext(more);
+        setPage(page + 1);
+      })
+      .catch(err => setError(apiError(err)))
+      .finally(() => setLoadingMore(false));
+  };
 
   const active = TABS.find(item => item.key === tab);
   const visible = tab === 'all' ? items : items.filter(order => (active.match || [tab]).includes(order.status));
@@ -64,6 +84,14 @@ const Orders = () => {
               <span className="order-row__more" aria-hidden="true">›</span>
             </Link>
           ))}
+        </div>
+      )}
+
+      {!loading && hasNext && (
+        <div className="text-center mt-4">
+          <button type="button" className="btn btn-outline-dark" disabled={loadingMore} onClick={loadMore}>
+            {loadingMore ? <><Spinner animation="border" size="sm" /> Đang tải…</> : 'Xem thêm đơn cũ hơn'}
+          </button>
         </div>
       )}
     </Container>
