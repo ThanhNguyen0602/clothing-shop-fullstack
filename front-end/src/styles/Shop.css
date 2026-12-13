@@ -141,7 +141,7 @@ h1, h2, h3, h4, h5, h6 { color: inherit; }
 
 .cart-item {
   display: grid;
-  grid-template-columns: 90px 1fr auto auto;
+  grid-template-columns: 22px 90px 1fr auto auto;
   gap: 18px;
   align-items: center;
   padding: 18px 0;
@@ -160,7 +160,16 @@ h1, h2, h3, h4, h5, h6 { color: inherit; }
 .cart-item__warning { color: #c2410c; font-size: 13px; font-weight: 600; }
 
 .cart-item__qty { display: flex; align-items: center; gap: 10px; }
-.cart-item__qty span { min-width: 20px; text-align: center; font-weight: 600; }
+.cart-item__qty-input { width: 64px; text-align: center; font-weight: 600; }
+.cart-item__check .form-check-input { margin: 0; cursor: pointer; }
+
+.cart-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+}
 
 .cart-item__total { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; min-width: 110px; }
 
@@ -176,10 +185,10 @@ h1, h2, h3, h4, h5, h6 { color: inherit; }
 .cart-item__remove:hover { color: #c2410c; }
 
 @media (max-width: 575.98px) {
-  .cart-item { grid-template-columns: 76px 1fr; gap: 12px; }
+  .cart-item { grid-template-columns: 22px 76px 1fr; gap: 12px; }
   .cart-item__image img { width: 76px; height: 95px; }
-  .cart-item__qty { grid-column: 2; }
-  .cart-item__total { grid-column: 2; flex-direction: row; justify-content: space-between; min-width: 0; }
+  .cart-item__qty { grid-column: 3; }
+  .cart-item__total { grid-column: 3; flex-direction: row; justify-content: space-between; min-width: 0; }
 }
 
 /* ---------- TÓM TẮT ĐƠN / THANH TOÁN ---------- */

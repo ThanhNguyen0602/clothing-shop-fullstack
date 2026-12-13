@@ -81,7 +81,7 @@ Nếu không bật mô phỏng, Admin nên tắt "Thanh toán online (mô phỏn
 API_URL=https://<backend>/api npm run test:api --prefix backend
 ```
 
-Lệnh này chạy 97 ca kiểm thử trên server live (sẽ tạo vài tài khoản và đơn thử; các ca thanh toán mô phỏng sẽ báo lỗi nếu mô phỏng đang tắt).
+Lệnh này chạy 123 ca kiểm thử trên server live (sẽ tạo vài tài khoản và đơn thử; các ca thanh toán mô phỏng sẽ báo lỗi nếu mô phỏng đang tắt).
 Sau đó kiểm tra giao diện theo [test-checklist.md](test-checklist.md): khách đặt hàng COD, Manager xử lý đơn, Admin quản lý người dùng.
 
 Tài khoản demo (mật khẩu `Demo@123`): `customer01@example.com`, `manager01@example.com`, `admin01@example.com`.

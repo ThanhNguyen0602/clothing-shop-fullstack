@@ -98,7 +98,7 @@ Ký hiệu quyền: **Công khai**, **Đăng nhập** (mọi vai trò), **C** = 
 | DELETE | `/cart` | C | Xóa cả giỏ |
 | GET | `/checkout/options` | C | Phương thức vận chuyển và thanh toán đang bật |
 | POST | `/coupons/validate` | C | `{ code, subtotal }` → số tiền giảm dự kiến |
-| POST | `/orders` | C | `{ receiver_name, receiver_phone, shipping_address, payment_method: "cod" \| "simulated", note?, coupon_code?, cart_item_ids? }`. Transaction: khóa tồn kho, trừ kho, lưu giá tại thời điểm mua, xóa dòng giỏ. COD → `pending` / `unpaid`; online → chờ thanh toán |
+| POST | `/orders` | C | `{ receiver_name, receiver_phone, shipping_address, payment_method: "cod" \| "simulated", note?, coupon_code?, cart_item_ids? }`. `cart_item_ids`: chỉ đặt các dòng giỏ đã chọn (không gửi = cả giỏ); dòng không thuộc giỏ trả 409. Transaction: khóa tồn kho, trừ kho, lưu giá tại thời điểm mua, xóa dòng giỏ. COD → `pending` / `unpaid`; online → chờ thanh toán |
 | GET | `/orders/my-orders` | C | Lịch sử đơn của tôi |
 | GET | `/orders/:id` | C (đơn của mình), M, A | Chi tiết đơn, dòng hàng, lịch sử trạng thái |
 | PATCH | `/orders/:id/cancel` | C | `{ reason? }`. Đơn chờ xác nhận chưa thanh toán: hủy ngay và hoàn kho. Đơn đã xác nhận, đang chuẩn bị hoặc đã thanh toán: gửi yêu cầu hủy chờ cửa hàng duyệt |
@@ -106,11 +106,11 @@ Ký hiệu quyền: **Công khai**, **Đăng nhập** (mọi vai trò), **C** = 
 
 ## Thanh toán (Buổi 07, 16)
 
-Luồng online mô phỏng: Customer tạo phiên, **Manager/Admin đóng vai cổng thanh toán** gửi kết quả. Customer không tự xác nhận đã trả tiền. Chỉ chạy khi `ENABLE_MOCK_PAYMENT=true` và `NODE_ENV` khác `production` (nếu không: 403).
+Luồng online mô phỏng (theo đề bài): Customer tạo phiên rồi được chuyển sang **cổng TV Pay** (`/payment-gateway/:orderId`), tự bấm Xác nhận hoặc Hủy. Cổng trả kết quả **kèm chữ ký HMAC-SHA256** (khóa `PAYMENT_GATEWAY_SECRET`, mặc định dùng `JWT_SECRET`); trang `/payment-result` gửi về `GET /payments/callback`, server **xác minh chữ ký** rồi mới cập nhật thanh toán và trạng thái đơn. Sửa bất kỳ tham số nào làm chữ ký sai (400). Manager/Admin vẫn có thể đóng vai cổng (Buổi 16) cho phiên khách bỏ dở. Chỉ chạy khi `ENABLE_MOCK_PAYMENT=true` và `NODE_ENV` khác `production` (nếu không: 403).
 
 ```
 COD:       đặt hàng → pending/unpaid → ... → delivered → collect-cod → paid → completed
-SIMULATED: đặt hàng → PENDING_PAYMENT/unpaid → Customer tạo phiên PENDING
+SIMULATED: đặt hàng → PENDING_PAYMENT/unpaid → Customer tạo phiên PENDING → cổng TV Pay → callback (xác minh chữ ký)
            FAILED  → đơn vẫn chờ thanh toán, payment_status failed → tạo phiên mới để thử lại
            SUCCESS → đơn pending (chờ xác nhận)/paid → Manager xử lý tiếp
 ```
@@ -119,6 +119,8 @@ SIMULATED: đặt hàng → PENDING_PAYMENT/unpaid → Customer tạo phiên PEN
 |---|---|---|---|
 | GET | `/orders/:id/payments` | C (đơn của mình) | `{ order_id, payment_method, order_status, payment_status, total_amount, attempts: [...] }` |
 | POST | `/orders/:id/payments` | C | `{}`; tạo hoặc dùng lại phiên `PENDING` |
+| POST | `/orders/:id/payments/gateway` | C (đơn của mình) | `{ transaction_code, status: "SUCCESS" \| "FAILED" }`; thao tác của khách trên cổng. Chưa đổi đơn, trả `{ order_id, transaction_code, status, amount, signature }` |
+| GET | `/payments/callback` | C (đơn của mình) | Query `order_id, transaction_code, status, signature`. Chữ ký sai 400; đúng thì cập nhật như cổng trả kết quả (gọi lại cùng kết quả vẫn 200) |
 | GET | `/management/orders/:id/payments` | M, A | Như trên, cho đơn bất kỳ |
 | POST | `/management/orders/:id/simulate-payment` | M, A | `{ transaction_code, status: "SUCCESS" \| "FAILED" }`; phiên đã kết thúc hoặc đơn đã hủy trả 409 |
 | POST | `/management/orders/:id/collect-cod` | M, A | `{}`; ghi nhận đã thu tiền COD khi đơn `delivered` |
@@ -127,14 +129,14 @@ SIMULATED: đặt hàng → PENDING_PAYMENT/unpaid → Customer tạo phiên PEN
 
 | Method | Đường dẫn | Quyền | Body / ghi chú |
 |---|---|---|---|
-| GET | `/management/orders` | M, A | Query: `status`, `search` (mã đơn, tên, email, SĐT), `cancel_request=pending`, `page`, `limit` |
+| GET | `/management/orders` | M, A | Query: `status`, `search` (`#12`/`12` tìm đúng mã đơn; chữ tìm mã ORD-, tên người nhận, email), `payment_method` (`cod`/`simulated`), `from`, `to` (YYYY-MM-DD, theo ngày đặt), `cancel_request=pending`, `page`, `limit` |
 | GET | `/management/orders/:id` | M, A | Chi tiết kèm giao dịch và ghi chú nội bộ |
 | PATCH | `/management/orders/:id/status` | M, A | `{ status, reason? }`. Thứ tự: `confirmed` → `preparing` → `shipping` → `delivered` (hoặc `delivery_failed` → `shipping`) → `completed`; `cancelled` hoàn kho. Sai thứ tự trả 400/409 |
 | PATCH | `/management/orders/:id/cancel` | M, A | `{ reason? }`; cửa hàng hủy và hoàn kho |
 | PATCH | `/management/orders/:id/cancel-request` | M, A | `{ action: "approve" \| "reject", note? }` |
 | PATCH | `/management/orders/:id/refund` | M, A | `{ action: "approve" \| "reject", note? }`; duyệt trả hàng thì hoàn kho |
 | PATCH | `/management/orders/:id/note` | M, A | `{ internal_note }`; chỉ nhân viên thấy |
-| GET | `/management/dashboard` | M, A | Tổng đơn, doanh thu, đơn theo trạng thái, sản phẩm bán chạy, tồn kho thấp |
+| GET | `/management/dashboard` | M, A | Query `period=day\|month\|year` (mặc định `day`). Tổng đơn, doanh thu, số sản phẩm đã bán, đơn theo trạng thái, bán chạy, sắp hết hàng, hết hàng (`out_of_stock_items`), `revenue_series` (doanh thu đơn hoàn thành theo kỳ: 30 ngày, 12 tháng hoặc các năm) |
 
 ## Đánh giá (Buổi 07, 10, 16)
 
@@ -177,4 +179,4 @@ Tất cả cần quyền **A**. Admin không tự đổi vai trò hay tự khóa
 
 ## Kiểm thử
 
-`npm run test:api` trong thư mục `backend` chạy 97 ca kiểm thử trên các API này. Kết quả và checklist: [test-checklist.md](test-checklist.md).
+`npm run test:api` trong thư mục `backend` chạy 123 ca kiểm thử trên các API này. Kết quả và checklist: [test-checklist.md](test-checklist.md).

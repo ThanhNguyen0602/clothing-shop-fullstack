@@ -42,7 +42,7 @@ npm run dev          # chạy cả back-end (3000) và front-end (5173)
 Mở http://localhost:5173. Kiểm tra nhanh trước giờ demo (mở terminal khác):
 
 ```bash
-npm run test:api --prefix backend   # 97/97 đạt
+npm run test:api --prefix backend   # 123/123 đạt
 ```
 
 `test:api` tạo thêm vài tài khoản và đơn thử. Chạy lại `npm run seed:demo -- --yes` trong `backend` để có dữ liệu sạch trước khi demo.
@@ -55,13 +55,13 @@ Nên mở 2 cửa sổ trình duyệt (một cửa sổ ẩn danh) để đăng 
 **Khách hàng (Vinh):**
 1. Trang chủ, tìm "áo", lọc danh mục, khoảng giá, sắp xếp; URL thay đổi theo bộ lọc.
 2. Mở chi tiết sản phẩm, chọn màu và size, thêm vào giỏ; số trên biểu tượng giỏ tăng.
-3. Giỏ hàng: tăng số lượng, xem tạm tính và phí giao hàng. Checkout chọn địa chỉ đã lưu, **COD**, đặt hàng.
-4. Đặt thêm một đơn **thanh toán online (mô phỏng)**, vào chi tiết đơn bấm "Thanh toán ngay".
+3. Giỏ hàng: tăng hoặc gõ số lượng, bỏ chọn một sản phẩm (chỉ đặt phần đã chọn), xem tạm tính và phí giao hàng. Checkout chọn địa chỉ đã lưu, **COD**, đặt hàng.
+4. Đặt thêm một đơn **thanh toán online (mô phỏng)**: được chuyển sang cổng TV Pay, bấm "Xác nhận thanh toán", trang kết quả báo thành công (server xác minh chữ ký của cổng). Có thể thử "Hủy thanh toán" để thấy trường hợp thất bại rồi thanh toán lại.
 
 **Manager (Thanh, Vinh):**
-5. Mở đơn online vừa tạo, đóng vai cổng thanh toán, bấm "Thành công". Bên Customer bấm "Kiểm tra lại" thấy Đã thanh toán.
+5. Quản lý đơn hàng: tìm đơn online vừa tạo bằng "#mã đơn", lọc theo phương thức thanh toán và ngày đặt; đơn đã ở "Chờ xác nhận / Đã thanh toán".
 6. Quản lý đơn hàng: lọc "Chờ xác nhận", xác nhận, chuẩn bị, giao, đã giao, thu COD, hoàn thành. Customer thấy tiến trình đơn cập nhật.
-7. Dashboard: doanh thu, đơn theo trạng thái, bán chạy, tồn kho thấp. Quản lý sản phẩm: thêm sản phẩm, upload ảnh, thêm biến thể màu/size.
+7. Dashboard: doanh thu theo ngày/tháng/năm, đơn theo trạng thái, bán chạy, sắp hết hàng, hết hàng. Quản lý sản phẩm: thêm sản phẩm, upload ảnh, thêm biến thể màu/size.
 8. Mở MySQL Workbench, chạy `SELECT stock_quantity FROM product_variants WHERE ...` để chứng minh tồn kho bị trừ khi đặt hàng và hoàn lại khi hủy đơn.
 
 **Đánh giá và Admin (Hiếu):**

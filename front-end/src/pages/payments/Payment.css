@@ -1,0 +1,14 @@
+.payment-page { max-width: 520px; }
+.payment-card { padding: 28px; border: 1px solid #e8ded4; border-radius: 14px; background: #fff; box-shadow: 0 12px 30px rgba(40, 25, 10, 0.08); }
+.payment-card__brand { display: flex; flex-direction: column; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px dashed #e8ded4; }
+.payment-card__brand strong { font-size: 26px; letter-spacing: 0.02em; color: #1f5f4a; }
+.payment-card__brand span { font-size: 13px; color: #847666; }
+.payment-card__info { margin-bottom: 20px; }
+.payment-card__info div { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; }
+.payment-card__info dt { font-weight: 500; color: #847666; }
+.payment-card__info dd { margin: 0; text-align: right; font-weight: 600; }
+.payment-card__amount { font-size: 22px; color: #1f5f4a; }
+.payment-result__icon { display: inline-flex; width: 64px; height: 64px; align-items: center; justify-content: center; border-radius: 50%; font-size: 32px; font-weight: 700; color: #fff; }
+.payment-result__icon.is-ok { background: #1f8a5b; }
+.payment-result__icon.is-fail { background: #c2410c; }
+.payment-result__title { margin: 14px 0 8px; font-size: 26px; }

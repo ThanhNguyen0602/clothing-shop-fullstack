@@ -4,6 +4,10 @@ const withTransaction = require("../utils/withTransaction");
 const LOW_STOCK = 5;
 
 // Doanh thu chi tinh don COMPLETED; cac so lieu doc trong cung mot snapshot REPEATABLE READ.
-const stats = () => withTransaction((db) => model.stats(db, LOW_STOCK));
+const stats = (period = "day") => withTransaction(async (db) => ({
+  ...await model.stats(db, LOW_STOCK),
+  revenue_period: period,
+  revenue_series: await model.revenueSeries(db, period)
+}));
 
 module.exports = { stats };

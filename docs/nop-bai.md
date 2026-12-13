@@ -13,7 +13,7 @@
 | Postman Collection | `docs/postman/clothing-shop.postman_collection.json` | 66 request, chạy thư mục "00. Đăng nhập" trước |
 | Thiết kế CSDL | `docs/database-design.md` | Sơ đồ ER, khóa ngoại, ràng buộc |
 | README hướng dẫn cài đặt | `README.md` | Cách chạy, tài khoản mẫu, trạng thái từng buổi |
-| Kiểm thử | `docs/test-checklist.md`, `npm test` (gốc) | 97 ca API + 8 test front-end + checklist giao diện |
+| Kiểm thử | `docs/test-checklist.md`, `npm test` (gốc) | 123 ca API + 8 test front-end + checklist giao diện |
 | Tài khoản và dữ liệu demo | `npm run seed:demo -- --yes` hoặc file SQL đầy đủ | 6 danh mục (Áo thun & Polo, Quần jeans, Hoodie & Áo khoác...), 20 sản phẩm có ảnh, 11 đơn phủ đủ trạng thái |
 | URL deployment | Không áp dụng | Nhóm chọn demo trên máy (MySQL Workbench hoặc XAMPP), xem `docs/demo-local.md`; hướng dẫn deploy cloud để tham khảo ở `docs/deployment.md` |
 | Video demo (nếu hội đồng yêu cầu) | Quay theo kịch bản ở `docs/demo-local.md` | Có video ghi tự động (Playwright, khoảng 2 phút) các luồng khách hàng, Manager, Admin để tham khảo; không lưu trong repo vì dung lượng |
@@ -33,7 +33,7 @@ Mật khẩu chung `Demo@123`.
 Chạy ở thư mục gốc, khi MySQL và back-end đang chạy và vừa `seed:demo`:
 
 ```bash
-npm test        # 97 ca API + test front-end
+npm test        # 123 ca API + test front-end
 npm run lint    # ESLint front-end: 0 lỗi, 0 cảnh báo
 npm run build   # build front-end
 ```

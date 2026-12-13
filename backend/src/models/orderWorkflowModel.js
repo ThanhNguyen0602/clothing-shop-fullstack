@@ -23,9 +23,31 @@ const list = async (db, page, limit, filters = {}) => {
   if (filters.cancelRequested) conditions.push("o.cancel_request_status = 'PENDING'");
 
   if (filters.search) {
-    const pattern = `%${escapeLike(filters.search)}%`;
-    conditions.push("(o.order_code LIKE ? ESCAPE '!' OR o.recipient_name LIKE ? ESCAPE '!')");
-    params.push(pattern, pattern);
+    // "#12" hoac "12": dung ma don hien tren giao dien. Chu: ma ORD-, ten nguoi nhan, email.
+    if (/^#?\d+$/.test(filters.search)) {
+      conditions.push("o.id = ?");
+      params.push(Number(filters.search.replace("#", "")));
+    } else {
+      const pattern = `%${escapeLike(filters.search)}%`;
+      conditions.push(`(o.order_code LIKE ? ESCAPE '!' OR o.recipient_name LIKE ? ESCAPE '!'
+        OR u.email LIKE ? ESCAPE '!')`);
+      params.push(pattern, pattern, pattern);
+    }
+  }
+
+  if (filters.paymentMethod) {
+    conditions.push("pm.code = ?");
+    params.push(filters.paymentMethod);
+  }
+
+  if (filters.from) {
+    conditions.push("o.created_at >= ?");
+    params.push(`${filters.from} 00:00:00`);
+  }
+
+  if (filters.to) {
+    conditions.push("o.created_at < DATE_ADD(?, INTERVAL 1 DAY)");
+    params.push(filters.to);
   }
 
   const [rows] = await db.execute(`SELECT o.id, o.order_code, o.user_id, u.email,

@@ -23,8 +23,14 @@ const stats = async (db, lowStock) => {
     WHERE o.order_status = 'COMPLETED'
     GROUP BY oi.product_id, oi.product_name ORDER BY sold DESC, oi.product_id LIMIT 5`);
   const [lowStockItems] = await db.execute(`SELECT id, sku, name, stock_quantity
-    FROM products WHERE status = 'ACTIVE' AND stock_quantity <= ?
+    FROM products WHERE status = 'ACTIVE' AND stock_quantity BETWEEN 1 AND ?
     ORDER BY stock_quantity, id LIMIT 10`, [lowStock]);
+  const [outOfStockItems] = await db.execute(`SELECT id, sku, name, stock_quantity
+    FROM products WHERE status = 'ACTIVE' AND stock_quantity <= 0
+    ORDER BY updated_at DESC, id LIMIT 20`);
+  const sold = await one(db, `SELECT COALESCE(SUM(oi.quantity), 0) AS total
+    FROM order_items oi JOIN orders o ON o.id = oi.order_id
+    WHERE o.order_status = 'COMPLETED'`);
 
   // Front-end gop theo trang thai cua no (2 trang thai "cho" cua CSDL = "pending").
   const grouped = new Map();
@@ -46,8 +52,31 @@ const stats = async (db, lowStock) => {
       total: Number(row.total) })),
     topProducts: top,
     top_products: top,
-    low_stock_items: lowStockItems
+    low_stock_items: lowStockItems,
+    out_of_stock: outOfStockItems.length,
+    out_of_stock_items: outOfStockItems,
+    products_sold: Number(sold.total)
   };
 };
 
-module.exports = { stats };
+// Doanh thu theo ky (don COMPLETED, tinh theo ngay dat hang).
+// day: 30 ngay gan nhat, month: 12 thang gan nhat, year: tat ca cac nam.
+const PERIODS = Object.freeze({
+  day: { format: "%Y-%m-%d", since: "DATE_SUB(CURDATE(), INTERVAL 29 DAY)" },
+  month: { format: "%Y-%m", since: "DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 11 MONTH), '%Y-%m-01')" },
+  year: { format: "%Y", since: null }
+});
+
+const revenueSeries = async (db, period) => {
+  const { format, since } = PERIODS[period];
+  // format/since lay tu bang PERIODS co dinh o tren, khong lay tu request.
+  const [rows] = await db.execute(`SELECT DATE_FORMAT(created_at, '${format}') AS period,
+    COUNT(*) AS orders, COALESCE(SUM(total_amount), 0) AS revenue
+    FROM orders WHERE order_status = 'COMPLETED'
+    ${since ? `AND created_at >= ${since}` : ""}
+    GROUP BY period ORDER BY period`);
+
+  return rows.map((row) => ({ period: row.period, orders: Number(row.orders), revenue: row.revenue }));
+};
+
+module.exports = { stats, revenueSeries, PERIODS };

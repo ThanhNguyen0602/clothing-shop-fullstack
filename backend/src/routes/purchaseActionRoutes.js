@@ -17,6 +17,8 @@ router.patch("/orders/:id/cancel", customer, asyncRoute(orders.cancel));
 router.post("/orders/:id/refund-request", customer, asyncRoute(orders.requestRefund));
 router.get("/orders/:id/payments", customer, asyncRoute(payments.list));
 router.post("/orders/:id/payments", customer, asyncRoute(payments.create));
+router.post("/orders/:id/payments/gateway", customer, asyncRoute(payments.gateway));
+router.get("/payments/callback", customer, asyncRoute(payments.callback));
 // Buoi 16: Customer chi tao phien; ket qua SUCCESS/FAILED do Manager/Admin gui tai
 // POST /api/management/orders/:id/simulate-payment (dong vai cong thanh toan).
 router.post("/products/:productId/reviews", customer, asyncRoute(reviews.create));

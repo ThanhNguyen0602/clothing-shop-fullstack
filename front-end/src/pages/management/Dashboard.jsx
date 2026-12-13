@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Container, Row, Col, Card, Alert, Table, Spinner } from 'react-bootstrap';
+import { Container, Row, Col, Card, Alert, Table, Spinner, ButtonGroup, Button } from 'react-bootstrap';
 import api, { apiError } from '../../utils/axiosClient';
 import { useAuth } from '../../hooks/useAuth';
 import { money, orderStatus } from '../../utils/format';
@@ -28,23 +28,89 @@ export const ManagementNav = () => {
   );
 };
 
+const PERIODS = [
+  ['day', 'Theo ngày', '30 ngày gần nhất'],
+  ['month', 'Theo tháng', '12 tháng gần nhất'],
+  ['year', 'Theo năm', 'Tất cả các năm'],
+];
+
+/** Doanh thu theo kỳ: bảng kèm thanh ngang tỉ lệ với doanh thu lớn nhất. */
+const RevenueByPeriod = ({ period, series, loading, onChange }) => {
+  const max = Math.max(0, ...series.map((row) => Number(row.revenue)));
+  const total = series.reduce((sum, row) => sum + Number(row.revenue), 0);
+  const note = PERIODS.find(([key]) => key === period)?.[2];
+
+  return (
+    <Card className="p-4 mt-4">
+      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <h4 className="mb-0">Doanh thu theo thời gian</h4>
+          <small className="text-muted">{note}, đơn đã hoàn thành, tính theo ngày đặt. Tổng: {money(total)}</small>
+        </div>
+        <ButtonGroup size="sm" aria-label="Chọn kỳ thống kê">
+          {PERIODS.map(([key, label]) => (
+            <Button key={key} variant={period === key ? 'dark' : 'outline-dark'} onClick={() => onChange(key)}>
+              {label}
+            </Button>
+          ))}
+        </ButtonGroup>
+      </div>
+      {loading ? (
+        <div className="text-muted"><Spinner animation="border" size="sm" /> Đang tải…</div>
+      ) : series.length ? (
+        <Table size="sm" responsive className="mb-0 revenue-table">
+          <thead>
+            <tr>
+              <th>Kỳ</th>
+              <th className="text-end">Số đơn</th>
+              <th className="text-end">Doanh thu</th>
+              <th className="w-50"></th>
+            </tr>
+          </thead>
+          <tbody>
+            {series.map((row) => (
+              <tr key={row.period}>
+                <td>{row.period}</td>
+                <td className="text-end">{row.orders}</td>
+                <td className="text-end fw-bold">{money(row.revenue)}</td>
+                <td>
+                  <div className="revenue-bar" style={{ width: `${max ? (Number(row.revenue) / max) * 100 : 0}%` }} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      ) : (
+        <p className="text-muted mb-0">Chưa có đơn hoàn thành trong khoảng này.</p>
+      )}
+    </Card>
+  );
+};
+
 const Dashboard = () => {
-  const [data, setData] = useState(null);
+  const [period, setPeriod] = useState('day');
+  const [result, setResult] = useState({ period: null, data: null });
   const [error, setError] = useState('');
+  const data = result.data;
+  const periodLoading = result.period !== period;
 
   useEffect(() => {
+    let active = true;
     api
-      .get('management/dashboard')
-      .then((response) => setData(response.data.data))
-      .catch((err) => setError(apiError(err)));
-  }, []);
+      .get('management/dashboard', { params: { period } })
+      .then((response) => { if (active) setResult({ period, data: response.data.data }); })
+      .catch((err) => { if (active) setError(apiError(err)); });
+    return () => { active = false; };
+  }, [period]);
 
   const stats = data
     ? [
         ['Tổng đơn hàng', data.total_orders],
         ['Doanh thu đã hoàn thành', money(data.revenue || 0)],
         ['Sản phẩm', data.total_products],
+        ['Sản phẩm đã bán', data.products_sold],
         [`Sắp hết hàng (≤${data.low_stock_threshold ?? 5})`, data.low_stock],
+        ['Hết hàng', data.out_of_stock],
         ['Khách hàng', data.total_customers],
       ]
     : [];
@@ -73,6 +139,9 @@ const Dashboard = () => {
               </Col>
             ))}
           </Row>
+
+          <RevenueByPeriod period={period} series={data.revenue_series || []} loading={periodLoading}
+            onChange={setPeriod} />
 
           <Row className="g-4 mt-3">
             <Col lg={4}>
@@ -125,7 +194,7 @@ const Dashboard = () => {
           </Row>
 
           <Card className="p-4 mt-4">
-            <h4>Cảnh báo tồn kho thấp</h4>
+            <h4>Sắp hết hàng</h4>
             {data.low_stock_items.length ? (
               <Table size="sm" responsive className="mb-0">
                 <thead>
@@ -153,6 +222,34 @@ const Dashboard = () => {
               </Table>
             ) : (
               <p className="text-muted mb-0">Không có sản phẩm nào sắp hết hàng.</p>
+            )}
+          </Card>
+
+          <Card className="p-4 mt-4">
+            <h4>Sản phẩm hết hàng</h4>
+            {data.out_of_stock_items?.length ? (
+              <Table size="sm" responsive className="mb-0">
+                <thead>
+                  <tr>
+                    <th>SKU</th>
+                    <th>Sản phẩm</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.out_of_stock_items.map((item) => (
+                    <tr key={item.id}>
+                      <td>{item.sku}</td>
+                      <td>{item.name}</td>
+                      <td className="text-end">
+                        <Link to={`/management/products/${item.id}/assets`}>Nhập thêm</Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </Table>
+            ) : (
+              <p className="text-muted mb-0">Không có sản phẩm nào hết hàng.</p>
             )}
           </Card>
         </>
