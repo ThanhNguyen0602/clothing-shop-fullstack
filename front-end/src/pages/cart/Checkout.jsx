@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Container, Row, Col, Form, Button, Alert, Spinner } from 'react-bootstrap';
-import { useAuth } from '../../context/AuthContext';
-import { useCart } from '../../context/CartContext';
+import { useAuth } from '../../hooks/useAuth';
+import { useCart } from '../../hooks/useCart';
 import api, { apiError, imageSrc } from '../../utils/axiosClient';
 import { money, shippingFee, PAYMENT_METHOD } from '../../utils/format';
+import { useSettings } from '../../hooks/useSettings';
 
 const PHONE = /^0\d{9,10}$/;
 
@@ -20,9 +21,10 @@ const Checkout = () => {
   const [validated, setValidated] = useState(false);
   // Mã giảm giá: server kiểm tra trước (xem số tiền giảm) và tính lại khi tạo đơn.
   const [couponInput, setCouponInput] = useState('');
-  const [coupon, setCoupon] = useState(null);
+  const [appliedCoupon, setCoupon] = useState(null);
   const [couponError, setCouponError] = useState('');
   const [couponBusy, setCouponBusy] = useState(false);
+  const [methods, setMethods] = useState(Object.keys(PAYMENT_METHOD));
   const [form, setForm] = useState({
     receiver_name: user?.name || '',
     receiver_phone: user?.phone || '',
@@ -42,13 +44,20 @@ const Checkout = () => {
     Promise.all([
       refreshCart(),
       api.get('addresses').then(response => response.data.data || []).catch(() => []),
-    ]).then(([cartItems, saved]) => {
+      // Chỉ hiện phương thức thanh toán Admin đang bật.
+      api.get('checkout/options').then(response => response.data.data?.payment_methods || []).catch(() => null),
+    ]).then(([cartItems, saved, payments]) => {
       // Giỏ trống thì không có gì để thanh toán.
       if (!cartItems.length) {
         navigate('/cart', { replace: true });
         return;
       }
       setAddresses(saved);
+      if (payments) {
+        const codes = payments.map(item => item.code.toLowerCase());
+        setMethods(codes);
+        if (codes.length) setForm(current => (codes.includes(current.payment_method) ? current : { ...current, payment_method: codes[0] }));
+      }
       const preferred = saved.find(address => Number(address.is_default)) || saved[0];
       if (preferred) {
         setAddressId(String(preferred.id));
@@ -65,11 +74,12 @@ const Checkout = () => {
     else setForm(current => ({ ...current, shipping_address: '' }));
   };
 
-  const shipping = shippingFee(subtotal);
+  const { shipping: rule } = useSettings();
+  const shipping = shippingFee(subtotal, rule);
+  // Mã chỉ còn hiệu lực khi tạm tính chưa đổi; giỏ đổi thì khách áp lại mã.
+  const coupon = appliedCoupon && appliedCoupon.subtotal === subtotal ? appliedCoupon : null;
   const discount = coupon ? Number(coupon.discount_amount) : 0;
 
-  // Giỏ đổi (tạm tính khác) thì số tiền giảm cũ không còn đúng: bỏ mã, khách áp lại.
-  useEffect(() => { setCoupon(null); }, [subtotal]);
 
   const applyCoupon = async () => {
     const code = couponInput.trim();
@@ -78,7 +88,7 @@ const Checkout = () => {
     setCouponError('');
     try {
       const response = await api.post('coupons/validate', { code, subtotal: String(subtotal) });
-      setCoupon(response.data.data);
+      setCoupon({ ...response.data.data, subtotal });
     } catch (err) {
       setCoupon(null);
       setCouponError(apiError(err));
@@ -173,7 +183,8 @@ const Checkout = () => {
 
             <section className="checkout-card mt-4">
               <h4>2. Phương thức thanh toán</h4>
-              {Object.entries(PAYMENT_METHOD).map(([value, label]) => (
+              {!methods.length && <p className="text-danger small">Cửa hàng đang tạm ngừng nhận thanh toán.</p>}
+              {Object.entries(PAYMENT_METHOD).filter(([value]) => methods.includes(value)).map(([value, label]) => (
                 <label key={value} className={`payment-option ${form.payment_method === value ? 'is-active' : ''}`}>
                   <Form.Check type="radio" name="payment_method" id={`pay-${value}`} checked={form.payment_method === value}
                     onChange={() => setForm({ ...form, payment_method: value })} />

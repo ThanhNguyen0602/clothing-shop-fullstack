@@ -6,7 +6,7 @@ const checkout = require("../models/checkoutModel");
 const { unavailable, unitCents, lockLine } = require("./cartService");
 const { fail } = require("../utils/catalogHelpers");
 const { cents, money } = require("../utils/orderMoney");
-const { shippingFeeCents } = require("../utils/pricing");
+const { shippingFeeCents, shippingConfig } = require("../utils/pricing");
 const present = require("../utils/presenters");
 const coupons = require("./couponService");
 const couponModel = require("../models/couponModel");
@@ -57,8 +57,8 @@ const create = (userId, body) => withTransaction(async (db) => {
 
   if (!payment) fail(409, "Phương thức thanh toán không khả dụng");
 
-  // Phi ship theo quy tac chung voi front-end (utils/pricing.js), tinh tren tam tinh truoc giam.
-  const fee = shippingFeeCents(subtotal);
+  // Phi ship theo cau hinh cua Admin (utils/pricing.js), tinh tren tam tinh truoc giam.
+  const fee = shippingFeeCents(subtotal, shippingConfig(await checkout.shippingSettings(db)));
   // Ma giam gia: kiem tra va tinh lai o server (khoa dong coupon trong transaction).
   const applied = body.coupon_code ? await coupons.apply(db, body.coupon_code, userId, subtotal) : null;
   const discount = applied ? applied.discount : 0n;

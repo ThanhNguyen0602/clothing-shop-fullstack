@@ -1,7 +1,7 @@
 import { Container, Spinner } from 'react-bootstrap';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import ProductBrowser from '../../component/catalog/ProductBrowser';
-import { useCatalog } from '../../context/CatalogContext';
+import { useCatalog } from '../../hooks/useCatalog';
 import { collectionUrl } from '../../config/catalog';
 
 // Trang nhóm hàng riêng: /collections/ao, /collections/quan, /collections/phu-kien.

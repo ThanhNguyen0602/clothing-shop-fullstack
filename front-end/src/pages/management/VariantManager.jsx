@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button, Card, Form, Table } from 'react-bootstrap';
 import api, { apiError } from '../../utils/axiosClient';
-import { useToast } from '../../context/ToastContext';
+import { useToast } from '../../hooks/useToast';
 import { money } from '../../utils/format';
 import './VariantManager.css';
 

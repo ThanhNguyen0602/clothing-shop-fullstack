@@ -1,6 +1,6 @@
--- Schema day du 23 bang (buoi 02). Yeu cau MySQL 8.0.16+ de CHECK duoc thuc thi.
+-- Schema day du 25 bang (buoi 02, them banners va auth_tokens). Yeu cau MySQL 8.0.16+ de CHECK duoc thuc thi.
 -- Lenh tao bang dung IF NOT EXISTS: chi tao bang con thieu, khong sua bang cu.
--- Khong chay DROP DATABASE. Xem docs/database-design.md de doi chieu bang cu.
+-- Khong chay DROP DATABASE.
 
 CREATE DATABASE IF NOT EXISTS clothing_shop_db
   CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

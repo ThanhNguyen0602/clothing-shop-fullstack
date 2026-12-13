@@ -60,4 +60,7 @@ const moderate = (id, status, reason) => withTransaction(async (db) => {
 const management = (page, limit) => withTransaction((db) =>
   model.management(db, page, limit));
 
-module.exports = { list, create, edit, remove, moderate, management };
+const mine = (userId, page, limit) => withTransaction((db) =>
+  model.mine(db, userId, page, limit));
+
+module.exports = { list, create, edit, remove, moderate, management, mine };

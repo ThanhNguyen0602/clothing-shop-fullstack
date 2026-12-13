@@ -1,16 +1,23 @@
-# React + Vite
+# Front-end TV Studio (React + Vite)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Giao diện của website bán quần áo. Hướng dẫn đầy đủ nằm ở [README gốc](../README.md) và [docs/](../docs).
 
-Currently, two official plugins are available:
+## Lệnh
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install
+npm run dev      # http://localhost:5173, gọi API ở VITE_API_URL (mặc định http://localhost:3000/api)
+npm run lint     # ESLint, phải 0 lỗi 0 cảnh báo
+npm test         # kiểm thử hàm tiện ích (node --test)
+npm run build    # bản build vào dist/
+```
 
-## React Compiler
+## Cấu trúc chính
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- `src/pages/`: các trang theo nhóm (home, products, cart, orders, account, auth, management...)
+- `src/component/`: thành phần dùng lại (payments, reviews, quản lý...)
+- `src/layout/`: khung trang công khai
+- `src/context/`: Auth, Cart, Catalog, Settings, Toast (đối tượng context ở `contexts.js`)
+- `src/hooks/`: `useAuth`, `useCart`, `useCatalog`, `useSettings`, `useToast`
+- `src/services/`, `src/utils/axiosClient.js`: gọi API
+- `src/utils/`: định dạng tiền, phí ship, phân trang

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Navbar as BootstrapNavbar, Nav, Container } from 'react-bootstrap';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { useCatalog } from '../context/CatalogContext';
+import { useCatalog } from '../hooks/useCatalog';
 import { SHOP_SHORTCUTS, collectionUrl } from '../config/catalog';
 import { ChevronDown } from './Icons';
 
@@ -48,10 +48,13 @@ const Navbar = () => {
   const location = useLocation();
 
   // Đổi trang thì đóng menu (cả mega menu lẫn menu mobile).
-  useEffect(() => {
+  const pageKey = location.pathname + location.search;
+  const [menuPage, setMenuPage] = useState(pageKey);
+  if (menuPage !== pageKey) {
+    setMenuPage(pageKey);
     setOpenSlug(null);
     setExpanded(false);
-  }, [location.pathname, location.search]);
+  }
 
   useEffect(() => {
     const onKey = event => { if (event.key === 'Escape') setOpenSlug(null); };

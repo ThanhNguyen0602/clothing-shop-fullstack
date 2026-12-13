@@ -23,10 +23,24 @@ export const discountPercent = product => {
   return price > 0 && sale < price ? Math.round((1 - sale / price) * 100) : 0;
 };
 
-// Phải khớp với back-end/utils/pricing.js. Server vẫn là nơi tính tiền cuối cùng.
+// Phí giao hàng do Admin cấu hình (shipping_fee, free_shipping_threshold trong /api/settings).
+// Cùng quy tắc với back-end/utils/pricing.js; server vẫn là nơi tính tiền cuối cùng.
 export const FREE_SHIP_THRESHOLD = 500000;
 export const SHIPPING_FEE = 30000;
-export const shippingFee = subtotal => (subtotal >= FREE_SHIP_THRESHOLD ? 0 : SHIPPING_FEE);
+const amount = (value, fallback) => (/^\d+$/.test(String(value ?? '').trim()) ? Number(value) : fallback);
+export const shippingRule = (settings = {}) => ({
+  fee: amount(settings.shipping_fee, SHIPPING_FEE),
+  threshold: amount(settings.free_shipping_threshold, FREE_SHIP_THRESHOLD),
+});
+// threshold = 0: không áp dụng miễn phí giao hàng.
+export const shippingFee = (subtotal, rule = shippingRule()) =>
+  (rule.threshold > 0 && subtotal >= rule.threshold ? 0 : rule.fee);
+export const shippingText = rule => {
+  if (!rule.fee) return 'Miễn phí giao hàng cho mọi đơn.';
+  return rule.threshold > 0
+    ? `Phí giao hàng ${money(rule.fee)}, miễn phí cho đơn từ ${money(rule.threshold)}.`
+    : `Phí giao hàng ${money(rule.fee)} cho mỗi đơn.`;
+};
 
 export const ORDER_STATUS = {
   pending: { label: 'Chờ xác nhận' },

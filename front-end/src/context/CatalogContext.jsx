@@ -1,8 +1,7 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { CatalogContext } from './contexts';
 import { productApi } from '../services/productApi';
 import { buildCollections } from '../config/catalog';
-
-const CatalogContext = createContext(null);
 
 // Tải danh mục MỘT lần cho cả app: menu, trang nhóm hàng và bộ lọc dùng chung.
 export const CatalogProvider = ({ children }) => {
@@ -29,10 +28,4 @@ export const CatalogProvider = ({ children }) => {
   }, [categories, loaded]);
 
   return <CatalogContext.Provider value={value}>{children}</CatalogContext.Provider>;
-};
-
-export const useCatalog = () => {
-  const context = useContext(CatalogContext);
-  if (!context) throw new Error('useCatalog phải được dùng bên trong CatalogProvider');
-  return context;
 };

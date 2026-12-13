@@ -1,32 +1,41 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { CartContext } from './contexts';
 import api from '../utils/axiosClient';
-import { useAuth } from './AuthContext';
-
-const CartContext = createContext(null);
+import { useAuth } from '../hooks/useAuth';
 
 // Giữ giỏ hàng ở cấp app để Header hiển thị số lượng (badge) ở mọi trang.
 export const CartProvider = ({ children }) => {
   const { user } = useAuth();
-  const [items, setItems] = useState([]);
+  // Giỏ gắn với tài khoản đã tải nó: đăng xuất hoặc đổi tài khoản thì giỏ cũ không còn hiện.
+  const [cart, setCart] = useState({ owner: null, items: [] });
   const isCustomer = user?.role === 'customer';
+  const owner = isCustomer ? user.id : null;
+  const items = useMemo(() => (owner && cart.owner === owner ? cart.items : []), [cart, owner]);
 
   const refreshCart = useCallback(async () => {
-    if (!isCustomer) {
-      setItems([]);
-      return [];
-    }
+    if (!owner) return [];
     try {
       const response = await api.get('cart');
       const data = response.data.data || [];
-      setItems(data);
+      setCart({ owner, items: data });
       return data;
     } catch (error) {
       console.warn('Không tải được giỏ hàng:', error.message);
       return [];
     }
-  }, [isCustomer]);
+  }, [owner]);
 
-  useEffect(() => { refreshCart(); }, [refreshCart]);
+  // Đăng nhập (hoặc đổi tài khoản) thì tải giỏ của tài khoản đó.
+  useEffect(() => {
+    if (!owner) return undefined;
+    const abort = new AbortController();
+    api.get('cart', { signal: abort.signal })
+      .then(response => setCart({ owner, items: response.data.data || [] }))
+      .catch(error => {
+        if (error.code !== 'ERR_CANCELED') console.warn('Không tải được giỏ hàng:', error.message);
+      });
+    return () => abort.abort();
+  }, [owner]);
 
   const value = useMemo(() => ({
     items,
@@ -36,10 +45,4 @@ export const CartProvider = ({ children }) => {
   }), [items, refreshCart]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
-};
-
-export const useCart = () => {
-  const context = useContext(CartContext);
-  if (!context) throw new Error('useCart phải được dùng bên trong CartProvider');
-  return context;
 };

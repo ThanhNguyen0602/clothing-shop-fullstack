@@ -1,4 +1,6 @@
-import { BrowserRouter, Route, Routes, Navigate, Link } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
+import { BrowserRouter, Route, Routes, Navigate, Link, useLocation } from 'react-router-dom';
+import { Spinner } from 'react-bootstrap';
 import { AuthProvider } from './context/AuthContext';
 import { SettingsProvider } from './context/SettingsContext';
 import { CatalogProvider } from './context/CatalogContext';
@@ -18,20 +20,22 @@ import Checkout from './pages/cart/Checkout';
 import Orders from './pages/orders/Orders';
 import OrderDetails from './pages/orders/OrderDetails';
 import OrderSuccess from './pages/orders/OrderSuccess';
-import Dashboard from './pages/management/Dashboard';
-import ManageSettings from './pages/management/ManageSettings';
-import ProductAssets from './pages/management/ProductAssets';
-import ManageProducts from './pages/management/ManageProducts';
-import ManageCategories from './pages/management/ManageCategories';
-import ManageOrders from './pages/management/ManageOrders';
-import ManageReviews from './pages/management/ManageReviews';
-import ManageUsers from './pages/management/ManageUsers';
-import ManageBanners from './pages/management/ManageBanners';
 import InfoPage from './pages/info/InfoPage';
 import ForgotPassword from './pages/auth/ForgotPassword';
 import ResetPassword from './pages/auth/ResetPassword';
-import ManageCoupons from './pages/management/ManageCoupons';
-import AuditLogs from './pages/management/AuditLogs';
+
+// Khu quản trị chỉ Manager/Admin dùng: tải riêng (code splitting) để khách không tải phần này.
+const Dashboard = lazy(() => import('./pages/management/Dashboard'));
+const ManageSettings = lazy(() => import('./pages/management/ManageSettings'));
+const ProductAssets = lazy(() => import('./pages/management/ProductAssets'));
+const ManageProducts = lazy(() => import('./pages/management/ManageProducts'));
+const ManageCategories = lazy(() => import('./pages/management/ManageCategories'));
+const ManageOrders = lazy(() => import('./pages/management/ManageOrders'));
+const ManageReviews = lazy(() => import('./pages/management/ManageReviews'));
+const ManageUsers = lazy(() => import('./pages/management/ManageUsers'));
+const ManageBanners = lazy(() => import('./pages/management/ManageBanners'));
+const ManageCoupons = lazy(() => import('./pages/management/ManageCoupons'));
+const AuditLogs = lazy(() => import('./pages/management/AuditLogs'));
 
 const guard = (component, roles) => <ProtectedRoute roles={roles}>{component}</ProtectedRoute>;
 const staff = ['admin', 'manager'];
@@ -47,6 +51,17 @@ const StatusPage = ({ code, title, text }) => (
   </div>
 );
 
+// Đường dẫn theo kế hoạch (/manager, /admin) dẫn về khu quản trị chung /management.
+const LegacyAdminRedirect = ({ from, fallback }) => {
+  const { pathname, search } = useLocation();
+  const rest = pathname.slice(from.length).replace(/^\/+/, '');
+  return <Navigate to={rest ? `/management/${rest}${search}` : fallback} replace />;
+};
+
+const Loading = () => (
+  <div className="text-center py-5"><Spinner animation="border" size="sm" /> Đang tải…</div>
+);
+
 const App = () => (
   <AuthProvider>
     <SettingsProvider>
@@ -54,6 +69,7 @@ const App = () => (
         <CartProvider>
           <BrowserRouter>
             <ToastProvider>
+              <Suspense fallback={<Loading />}>
               <Routes>
                 <Route path="/login" element={<Login />} />
                 <Route path="/register" element={<Register />} />
@@ -81,12 +97,15 @@ const App = () => (
                   <Route path="management/users" element={guard(<ManageUsers />, ['admin'])} />
                   <Route path="management/audit-logs" element={guard(<AuditLogs />, ['admin'])} />
                   <Route path="management/settings" element={guard(<ManageSettings />, ['admin'])} />
+                  <Route path="manager/*" element={<LegacyAdminRedirect from="/manager" fallback="/management" />} />
+                  <Route path="admin/*" element={<LegacyAdminRedirect from="/admin" fallback="/management/users" />} />
                   {staticPages.map(type => <Route key={type} path={type} element={<InfoPage type={type} />} />)}
                   <Route path="403" element={<StatusPage code="403" title="Không có quyền truy cập" text="Tài khoản của bạn không được phép xem trang này." />} />
                   <Route path="*" element={<StatusPage code="404" title="Không tìm thấy trang" text="Trang bạn tìm có thể đã bị di chuyển hoặc không tồn tại." />} />
                 </Route>
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
+              </Suspense>
             </ToastProvider>
           </BrowserRouter>
         </CartProvider>

@@ -3,7 +3,7 @@ import { Outlet } from "react-router-dom";
 import Header from "../component/Header";
 import Navbar from "../component/NavBar";
 import Footer from "../component/Footer";
-import { useSettings } from "../context/SettingsContext";
+import { useSettings } from '../hooks/useSettings';
 
 const PublicLayout = () => {
   const { settings } = useSettings();

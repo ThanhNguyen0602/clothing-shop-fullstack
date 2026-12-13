@@ -171,7 +171,10 @@ const DotGrid = ({
     dpr
   };
   const settingsRef = useRef(settings);
-  settingsRef.current = settings;
+  // Ghi ref sau khi render (không ghi trong lúc render) để vòng lặp WebGL đọc cấu hình mới nhất.
+  useEffect(() => {
+    settingsRef.current = settings;
+  });
 
   useEffect(() => {
     const canvas = canvasRef.current;

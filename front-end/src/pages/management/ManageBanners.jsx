@@ -4,7 +4,7 @@ import { Alert, Badge, Button, Container, Table } from 'react-bootstrap';
 import BannerForm from './BannerForm';
 import { bannerApi } from '../../services/bannerApi';
 import { apiError, imageSrc } from '../../utils/axiosClient';
-import { useToast } from '../../context/ToastContext';
+import { useToast } from '../../hooks/useToast';
 import './ManageBanners.css';
 
 const formatTime = value => (value

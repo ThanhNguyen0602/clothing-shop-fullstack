@@ -14,20 +14,26 @@
 | Buổi    | Nội dung                                                                                                                                                                          | Trạng thái                                       |
 | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
 | 01      | Setup monorepo, Express, React + Vite                                                                                                                                             | Hoàn thành                                       |
-| 02      | Schema 23 bảng (`backend/database/schema.sql`)                                                                                                                                    | Hoàn thành                                       |
+| 02      | Schema 25 bảng (`backend/database/schema.sql`)                                                                                                                                    | Hoàn thành                                       |
 | 03      | Đăng ký, đăng nhập JWT, hồ sơ, phân quyền                                                                                                                                         | Hoàn thành                                       |
 | 04      | API danh mục, sản phẩm, bộ ảnh, seeder                                                                                                                                            | Hoàn thành                                       |
 | 05      | Tìm kiếm, lọc, sắp xếp, phân trang sản phẩm; `GET /api/brands`                                                                                                                    | Hoàn thành                                       |
 | 06      | Giỏ hàng, đặt hàng COD, trừ kho trong transaction                                                                                                                                 | Hoàn thành                                       |
-| 07      | Quản lý đơn, hủy/hoàn kho, COD, thanh toán mô phỏng, đánh giá                                                                                                                     | Hoàn thành code, chờ kiểm thử trên máy           |
-| 08      | Bố cục và điều hướng React                                                                                                                                                        | Hoàn thành code, chờ kiểm thử trên máy           |
-| 09      | Đăng ký, đăng nhập, khôi phục phiên, bảo vệ route, hồ sơ                                                                                                                          | Hoàn thành code, chờ kiểm thử trên máy           |
-| 10      | Danh sách, chi tiết sản phẩm, ảnh, đánh giá, thêm giỏ                                                                                                                             | Hoàn thành code, chờ kiểm thử trên máy           |
-| 11      | Tìm kiếm, lọc (khoảng giá tự nhập), sắp xếp, phân trang đồng bộ URL; giỏ hàng; khối sản phẩm bán chạy (sort=best_selling) `GET /api/health`                                       | API đã kiểm thử, chờ kiểm thử giao diện          |
-| 12      | Checkout (sổ địa chỉ, vận chuyển, COD/mô phỏng), lịch sử và chi tiết đơn, hủy đơn, đánh giá                                                                                       | API đã kiểm thử, chờ kiểm thử giao diện          |
-| 13      | Manager: dashboard, quản lý sản phẩm, ảnh/biến thể, danh mục; dọn file ảnh không dùng                                                                                             | Đã kiểm thử API và giao diện (Chromium headless) |
-| Mở rộng | Giao diện TV Studio; giỏ hàng, đặt hàng, đơn hàng, khu Manager/Admin trên React; biến thể màu/size, upload ảnh, sổ địa chỉ, đổi mật khẩu, dashboard, quản lý người dùng, cấu hình | Hoàn thành code, chờ kiểm thử trên máy           |
-| Bảo mật | helmet, giới hạn đăng nhập (429), refresh token, quên/đặt lại mật khẩu, thu hồi token lưu CSDL; mã giảm giá; yêu cầu hủy có duyệt; giao thất bại, trả hàng/hoàn tiền; ghi chú nội bộ; mua lại, in hóa đơn; Admin đặt lại mật khẩu, nhật ký hệ thống, chế độ bảo trì | Đã kiểm thử API (script) và các trang chính trên trình duyệt |
+| 07      | Quản lý đơn, hủy/hoàn kho, COD, thanh toán mô phỏng, đánh giá                                                                                                                     | Đã kiểm thử API và giao diện                     |
+| 08      | Bố cục và điều hướng React                                                                                                                                                        | Đã kiểm thử API và giao diện                     |
+| 09      | Đăng ký, đăng nhập, khôi phục phiên, bảo vệ route, hồ sơ                                                                                                                          | Đã kiểm thử API và giao diện                     |
+| 10      | Danh sách, chi tiết sản phẩm, ảnh, đánh giá, thêm giỏ                                                                                                                             | Đã kiểm thử API và giao diện                     |
+| 11      | Tìm kiếm, lọc (khoảng giá tự nhập), sắp xếp, phân trang đồng bộ URL; giỏ hàng; khối sản phẩm bán chạy (sort=best_selling) `GET /api/health`                                       | Đã kiểm thử API và giao diện                     |
+| 12      | Checkout (sổ địa chỉ, vận chuyển, COD/mô phỏng), lịch sử và chi tiết đơn, hủy đơn, đánh giá                                                                                       | Đã kiểm thử API và giao diện                     |
+| 13      | Manager: dashboard, quản lý sản phẩm, ảnh/biến thể, danh mục; dọn file ảnh không dùng                                                                                             | Đã kiểm thử API và giao diện                     |
+| 14      | Manager: quản lý đơn, cập nhật trạng thái, duyệt yêu cầu hủy, lịch sử xử lý                                                                                                       | Đã kiểm thử API và giao diện                     |
+| 15      | Admin: danh sách, tìm kiếm, lọc, xem chi tiết người dùng; khóa/mở khóa, đổi vai trò, tạo Manager                                                                                  | Đã kiểm thử API và giao diện                     |
+| 16      | Thanh toán online mô phỏng (Customer tạo phiên, Manager/Admin đóng vai cổng), đánh giá của tôi, kiểm duyệt bắt buộc lý do                                                          | Đã kiểm thử API và giao diện                     |
+| 17      | Dashboard thống kê (doanh thu, trạng thái đơn, bán chạy, tồn kho thấp); Admin cấu hình phí giao hàng và bật/tắt phương thức thanh toán                                              | Đã kiểm thử API và giao diện                     |
+| 18      | ESLint (`npm run lint`, 0 lỗi 0 cảnh báo), kiểm thử API tự động (`npm run test:api`, 97 ca), bộ Postman, checklist kiểm thử | Hoàn thành                                       |
+| 19      | Demo trên máy cá nhân với MySQL Workbench (docs/demo-local.md); cấu hình deploy cloud để sẵn (docs/deployment.md)                                                                | Chạy trên máy, không deploy                      |
+| 20      | Dọn source, kiểm tra responsive (390px, 768px), file SQL đầy đủ, danh mục nộp bài (docs/nop-bai.md), video demo tự động | Hoàn thành |
+| Mở rộng | Giao diện TV Studio; biến thể màu/size, upload ảnh, sổ địa chỉ, đổi mật khẩu, banner; helmet, giới hạn đăng nhập (429), refresh token, quên/đặt lại mật khẩu; mã giảm giá; yêu cầu hủy có duyệt; giao thất bại, trả hàng/hoàn tiền; ghi chú nội bộ; mua lại, in hóa đơn; Admin đặt lại mật khẩu, nhật ký hệ thống, chế độ bảo trì | Đã kiểm thử API và các trang chính               |
 
 ## Cách chạy
 
@@ -42,7 +48,10 @@
    ```bash
    node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
    ```
-3. Tạo database: mở `backend/database/schema.sql` trong MySQL Workbench rồi Execute toàn bộ file.
+3. Tạo database. Cách nhanh nhất: mở `backend/database/clothing_shop_full.sql` trong MySQL Workbench (hoặc phpMyAdmin)
+   rồi chạy cả file, là có đủ bảng và dữ liệu demo; khi đó bỏ qua bước 4.
+
+   Hoặc tự dựng từ đầu: mở `backend/database/schema.sql` trong MySQL Workbench rồi Execute toàn bộ file.
    Sau đó chạy migration bổ sung bảng biến thể (tại thư mục `backend`, chạy lại nhiều lần vẫn an toàn):
    ```bash
    npm run migrate
@@ -87,6 +96,21 @@
 
    Back-end: http://localhost:3000 | Front-end: http://localhost:5173
 
+6. Kiểm thử (Buổi 18), tại thư mục gốc:
+
+   ```bash
+   npm test         # 97 ca kiểm thử API + test front-end; cần server đang chạy và đã seed:demo
+   npm run lint     # ESLint front-end
+   npm run build    # build front-end
+   ```
+   `test:api` tạo thêm vài tài khoản `test…@example.com`, `mgr…@example.com` và đơn thử; chạy lại `seed:demo -- --yes` nếu muốn dữ liệu sạch.
+
+### Thanh toán online mô phỏng
+
+Customer chọn "Thanh toán online (mô phỏng)" khi đặt hàng, rồi bấm "Thanh toán ngay" ở trang chi tiết đơn để tạo phiên.
+Manager/Admin mở cùng đơn (`/orders/:id`) và đóng vai cổng thanh toán: bấm "Thành công" hoặc "Thất bại".
+Khách không tự xác nhận đã thanh toán. Chỉ bật khi `ENABLE_MOCK_PAYMENT=true` và không chạy ở `NODE_ENV=production`.
+
    Lần đầu sau khi cập nhật giao diện TV Studio phải chạy lại `npm install --prefix backend`
    (thêm `multer`) và `npm install --prefix front-end` (thêm `bootstrap`, `react-bootstrap`).
    Ảnh tải lên lưu ở `backend/uploads/products` (đã có trong `.gitignore`).
@@ -106,24 +130,43 @@ Seeder bị chặn khi `NODE_ENV=production`.
 
 ```
 backend/
-  database/        schema.sql, kiểm tra cấu trúc và ràng buộc
+  database/        schema.sql (25 bảng), migrations/, clothing_shop_full.sql (cấu trúc + dữ liệu demo), kiem-tra-san-pham.sql
   src/
     config/        kết nối MySQL (pool)
     routes/        khai báo endpoint + middleware
-    controllers/   nhận request, trả response
+    controllers/   nhận request, kiểm tra đầu vào, trả response
     services/      nghiệp vụ, điều phối transaction (từ buổi 04)
-    models/        SQL có tham số
-    middlewares/   requireAuth, authorize, errorHandler
-    utils/         validation, helper, withTransaction
-    seeders/       dữ liệu mẫu
+    models/        SQL có tham số (prepared statements)
+    middlewares/   requireAuth, authorize, rateLimit, maintenance, upload, errorHandler
+    utils/         validation, presenters, tính tiền, withTransaction
+    seeders/       dữ liệu mẫu (seed:demo dùng seeders/data/tv-studio-catalog.json)
+  tests/           api-smoke.mjs (npm run test:api)
+docs/              tài liệu API, thiết kế CSDL, checklist kiểm thử, bộ Postman
 front-end/src/
-  components/      common (header, menu, footer, phân trang…), auth (AuthLayout + nền DotGrid),
-                   products (thẻ sản phẩm, chọn màu/size), account (đổi mật khẩu, sổ địa chỉ)
-  pages/           trang khách hàng; manager/ (dashboard, sản phẩm, ảnh/biến thể, danh mục,
-                   đơn, đánh giá); admin/ (người dùng, cấu hình)
-  layouts/ routes/ services/ hooks/ contexts/ utils/ styles/
-docs/              thiết kế CSDL, tài liệu API, kế hoạch, collection Postman
+  component/       header, menu, footer, thẻ sản phẩm, bộ lọc, phân trang, auth, payments, reviews
+  context/         AuthContext, CartContext, CatalogContext, SettingsContext, ToastContext
+  hooks/           useAuth, useCart, useCatalog, useSettings, useToast
+  layout/          PublicLayout
+  pages/           home, products, auth, account, cart, orders, info;
+                   management/ (dashboard, sản phẩm, ảnh/biến thể, danh mục, đơn, đánh giá,
+                   banner, mã giảm giá; Admin: người dùng, cấu hình, nhật ký)
+  services/ utils/ config/ styles/
+front-end/tests/   test front-end (npm test)
 ```
+
+Khu quản trị dùng chung đường dẫn `/management` cho Manager và Admin; trang chỉ dành cho Admin
+(người dùng, cấu hình, nhật ký) được chặn theo vai trò ở cả front-end và back-end.
+Đường dẫn `/manager/...` và `/admin/...` theo kế hoạch tự chuyển về `/management/...`.
+
+## Tài liệu
+
+- [docs/api-documentation.md](docs/api-documentation.md): danh sách API, quyền, body, mã lỗi
+- [docs/database-design.md](docs/database-design.md): 26 bảng, khóa ngoại, ràng buộc (sinh từ CSDL thật)
+- [docs/test-checklist.md](docs/test-checklist.md): checklist kiểm thử Buổi 18 và kết quả
+- [docs/demo-local.md](docs/demo-local.md): chạy demo trên máy với MySQL Workbench và kịch bản demo Buổi 20
+- [docs/nop-bai.md](docs/nop-bai.md): danh mục nộp đồ án, tài khoản demo, kiểm tra lần cuối
+- [docs/deployment.md](docs/deployment.md): hướng dẫn deploy cloud (tham khảo)
+- [docs/postman/clothing-shop.postman_collection.json](docs/postman/clothing-shop.postman_collection.json): bộ Postman, chạy thư mục "00. Đăng nhập" trước
 
 ## Quy ước
 
@@ -131,7 +174,6 @@ docs/              thiết kế CSDL, tài liệu API, kế hoạch, collection 
 - Luồng module mới: Router -> Controller -> Service -> Model -> MySQL.
 - Response: `{ success: true, data }` hoặc `{ success: false, message }`.
 - Commit: `feat`, `fix`, `docs`, `refactor`, `style`, `test`, `chore`.
-- Mỗi chức năng làm trên nhánh `feature/*` từ `develop`, merge bằng Pull Request.
+- Mỗi chức năng làm trên nhánh riêng tách từ `main`, merge bằng Pull Request (Thanh duyệt).
 - Không commit `.env`.
 
-Chi tiết API: [docs/api-documentation.md](docs/api-documentation.md).

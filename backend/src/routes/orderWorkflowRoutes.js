@@ -15,6 +15,7 @@ router.patch("/orders/:id/cancel", asyncRoute(orders.cancel));
 router.patch("/orders/:id/cancel-request", asyncRoute(orders.reviewCancel));
 router.patch("/orders/:id/refund", asyncRoute(orders.reviewRefund));
 router.patch("/orders/:id/note", asyncRoute(orders.saveNote));
+router.get("/orders/:id/payments", asyncRoute(payments.management));
 router.post("/orders/:id/collect-cod", asyncRoute(payments.collectCod));
 router.post("/orders/:id/simulate-payment", asyncRoute(payments.simulate));
 router.get("/reviews", asyncRoute(reviews.management));

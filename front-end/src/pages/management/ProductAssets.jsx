@@ -3,7 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { Container, Card, Form, Button, Alert } from 'react-bootstrap';
 import VariantManager from './VariantManager';
 import api, { apiError, imageSrc } from '../../utils/axiosClient';
-import { useToast } from '../../context/ToastContext';
+import { useToast } from '../../hooks/useToast';
 
 const ProductAssets = () => {
   const { id } = useParams();
