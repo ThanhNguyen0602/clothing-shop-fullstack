@@ -5,12 +5,12 @@ Hướng dẫn deploy lên cloud vẫn để ở [deployment.md](deployment.md) 
 
 ## 1. Chuẩn bị database bằng Workbench
 
-> **Máy dùng XAMPP:** MariaDB 10.4 của XAMPP chạy được dự án (đã kiểm thử 97/97 API đạt). Mở XAMPP Control Panel, bấm **Start** ở dòng MySQL trước khi chạy dự án.
+> **Máy dùng XAMPP:** MariaDB 10.4 của XAMPP chạy được dự án (đã kiểm thử 123/123 API đạt). Mở XAMPP Control Panel, bấm **Start** ở dòng MySQL trước khi chạy dự án.
 > Mặc định XAMPP: localhost:3306, user `root`, không mật khẩu (để trống `DB_PASSWORD`). Workbench hoặc phpMyAdmin (http://localhost/phpmyadmin) đều kết nối được.
 
 1. Mở MySQL Workbench, kết nối `Local instance MySQL80` (localhost:3306, user `root`).
 2. **File > Open SQL Script** chọn `backend/database/schema.sql`, bấm biểu tượng tia sét (Execute) để chạy toàn bộ file.
-   Bấm Refresh ở khung Schemas, thấy database `clothing_shop_db` có 25 bảng.
+   Bấm Refresh ở khung Schemas, thấy database `clothing_shop_db` có 26 bảng.
 3. Tạo `backend/.env` từ `backend/.env.example`:
    ```env
    PORT=3000
@@ -27,7 +27,6 @@ Hướng dẫn deploy lên cloud vẫn để ở [deployment.md](deployment.md) 
 4. Trong thư mục `backend`:
    ```bash
    npm install
-   npm run migrate             # thêm bảng product_variants (26 bảng)
    npm run seed:demo -- --yes  # dữ liệu demo: 20 sản phẩm, 5 tài khoản, 11 đơn, 7 đánh giá
    ```
 5. Tạo `front-end/.env` từ `front-end/.env.example` (`VITE_API_URL=http://localhost:3000/api`), rồi `npm install --prefix front-end`.

@@ -36,7 +36,7 @@ Ký hiệu quyền: **Công khai**, **Đăng nhập** (mọi vai trò), **C** = 
 | POST | `/auth/reset-password` | Công khai | `{ token, password, confirm }` |
 | GET | `/users/me` (hoặc `/auth/me`) | Đăng nhập | Hồ sơ của tôi |
 | PUT | `/users/me` (hoặc `/auth/me`) | Đăng nhập | `{ full_name, phone }` |
-| PUT | `/users/me/password` | Đăng nhập | `{ current_password, new_password }`; đăng xuất mọi thiết bị |
+| PUT | `/users/me/password` | Đăng nhập | `{ current_password, new_password }`; đăng xuất mọi thiết bị; sai quá 10 lần / 15 phút → 429 (chung giới hạn với đăng nhập) |
 
 ## Sổ địa chỉ (Buổi 10)
 
@@ -98,8 +98,8 @@ Ký hiệu quyền: **Công khai**, **Đăng nhập** (mọi vai trò), **C** = 
 | DELETE | `/cart` | C | Xóa cả giỏ |
 | GET | `/checkout/options` | C | Phương thức vận chuyển và thanh toán đang bật |
 | POST | `/coupons/validate` | C | `{ code, subtotal }` → số tiền giảm dự kiến |
-| POST | `/orders` | C | `{ receiver_name, receiver_phone, shipping_address, payment_method: "cod" \| "simulated", note?, coupon_code?, cart_item_ids? }`. `cart_item_ids`: chỉ đặt các dòng giỏ đã chọn (không gửi = cả giỏ); dòng không thuộc giỏ trả 409. Transaction: khóa tồn kho, trừ kho, lưu giá tại thời điểm mua, xóa dòng giỏ. COD → `pending` / `unpaid`; online → chờ thanh toán |
-| GET | `/orders/my-orders` | C | Lịch sử đơn của tôi |
+| POST | `/orders` | C | `{ receiver_name, receiver_phone, shipping_address, payment_method: "cod" \| "simulated", note?, coupon_code?, cart_item_ids? }`. `cart_item_ids`: chỉ đặt các dòng giỏ đã chọn (không gửi = cả giỏ); dòng không thuộc giỏ trả 409. Transaction: khóa tồn kho, trừ kho, lưu giá tại thời điểm mua, xóa dòng giỏ. COD → `pending` / `unpaid`; online → chờ thanh toán (409 nếu `.env` tắt thanh toán mô phỏng). Đơn online quá `PAYMENT_TIMEOUT_MINUTES` (mặc định 30 phút) chưa thanh toán thì server tự hủy và trả hàng về kho |
+| GET | `/orders/my-orders` | C | Lịch sử đơn của tôi, mới nhất trước. `?page=1&limit=20` (tối đa 100); `pagination.has_next` báo còn trang sau |
 | GET | `/orders/:id` | C (đơn của mình), M, A | Chi tiết đơn, dòng hàng, lịch sử trạng thái |
 | PATCH | `/orders/:id/cancel` | C | `{ reason? }`. Đơn chờ xác nhận chưa thanh toán: hủy ngay và hoàn kho. Đơn đã xác nhận, đang chuẩn bị hoặc đã thanh toán: gửi yêu cầu hủy chờ cửa hàng duyệt |
 | POST | `/orders/:id/refund-request` | C | `{ reason }`; chỉ khi đơn `delivered` |
