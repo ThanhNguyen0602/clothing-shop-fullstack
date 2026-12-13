@@ -1,5 +1,7 @@
 const pool = require("../config/database");
 
+// Chi can cho CSDL tao tu schema.sql CU (truoc khi gop product_variants vao schema).
+// CSDL moi tao tu database/schema.sql da du 26 bang, chay lenh nay se bo qua het.
 // Chay migration tu kiem tra: buoc nao da co thi bo qua, nen chay lai an toan.
 // DDL cua MySQL tu commit nen moi buoc doc lap; loi giua chung thi sua roi chay lai.
 

@@ -1,6 +1,18 @@
--- Schema day du 25 bang (buoi 02, them banners va auth_tokens). Yeu cau MySQL 8.0.16+ de CHECK duoc thuc thi.
--- Lenh tao bang dung IF NOT EXISTS: chi tao bang con thieu, khong sua bang cu.
--- Khong chay DROP DATABASE.
+-- =====================================================================
+-- CSDL TV Studio (clothing_shop_db): đủ 26 bảng, chạy MỘT LẦN là dùng được.
+--
+-- Cách chạy (chọn một):
+--   * MySQL Workbench / phpMyAdmin: mở file này rồi Execute toàn bộ.
+--   * Dòng lệnh: mysql -u root -p < backend/database/schema.sql
+-- Sau đó nạp dữ liệu demo bằng seeder có sẵn (tại thư mục backend):
+--   npm run seed:demo -- --yes
+--
+-- Yêu cầu MySQL 8.0.16+ (để CHECK được thực thi) hoặc MariaDB 10.4+ (XAMPP).
+-- An toàn khi chạy lại: CREATE ... IF NOT EXISTS, INSERT IGNORE; không DROP gì cả.
+-- CSDL tạo từ schema cũ (thiếu product_variants / cột biến thể): chạy thêm `npm run migrate`.
+-- =====================================================================
+
+SET NAMES utf8mb4;
 
 CREATE DATABASE IF NOT EXISTS clothing_shop_db
   CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -99,6 +111,24 @@ CREATE TABLE IF NOT EXISTS product_images (
   FOREIGN KEY (product_id) REFERENCES products(id)
 ) ENGINE=InnoDB;
 
+-- Bien the mau/size. San pham co bien the: products.stock_quantity = tong ton kho bien the ACTIVE.
+CREATE TABLE IF NOT EXISTS product_variants (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  product_id INT NOT NULL,
+  sku VARCHAR(60) NULL UNIQUE,
+  color VARCHAR(50) NOT NULL,
+  size VARCHAR(20) NOT NULL,
+  price_adjustment DECIMAL(15,2) NOT NULL DEFAULT 0,
+  stock_quantity INT NOT NULL DEFAULT 0,
+  status ENUM('ACTIVE', 'INACTIVE') NOT NULL DEFAULT 'ACTIVE',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_variant (product_id, color, size),
+  FOREIGN KEY (product_id) REFERENCES products(id),
+  CONSTRAINT chk_variants_1 CHECK (price_adjustment >= 0),
+  CONSTRAINT chk_variants_2 CHECK (stock_quantity >= 0)
+) ENGINE=InnoDB;
+
 -- 3. Gio hang
 
 CREATE TABLE IF NOT EXISTS carts (
@@ -113,11 +143,15 @@ CREATE TABLE IF NOT EXISTS cart_items (
   id INT AUTO_INCREMENT PRIMARY KEY,
   cart_id INT NOT NULL,
   product_id INT NOT NULL,
+  variant_id INT NULL,
   quantity INT NOT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  UNIQUE KEY uq_cart_item (cart_id, product_id),
+  -- NULL khong trung nhau trong UNIQUE, nen dung cot sinh 0 thay cho "khong co bien the".
+  variant_key INT AS (IFNULL(variant_id, 0)) STORED,
+  UNIQUE KEY uq_cart_item_variant (cart_id, product_id, variant_key),
   FOREIGN KEY (cart_id) REFERENCES carts(id),
   FOREIGN KEY (product_id) REFERENCES products(id),
+  CONSTRAINT fk_cart_items_variant FOREIGN KEY (variant_id) REFERENCES product_variants(id),
   CONSTRAINT chk_cart_items_1 CHECK (quantity > 0)
 ) ENGINE=InnoDB;
 
@@ -203,12 +237,15 @@ CREATE TABLE IF NOT EXISTS order_items (
   id INT AUTO_INCREMENT PRIMARY KEY,
   order_id INT NOT NULL,
   product_id INT NOT NULL,
+  variant_id INT NULL,
   product_name VARCHAR(255) NOT NULL,
+  variant_label VARCHAR(100) NULL,
   unit_price DECIMAL(15,2) NOT NULL,
   quantity INT NOT NULL,
   total_price DECIMAL(15,2) NOT NULL,
   FOREIGN KEY (order_id) REFERENCES orders(id),
   FOREIGN KEY (product_id) REFERENCES products(id),
+  CONSTRAINT fk_order_items_variant FOREIGN KEY (variant_id) REFERENCES product_variants(id),
   CONSTRAINT chk_order_items_1 CHECK (unit_price >= 0),
   CONSTRAINT chk_order_items_2 CHECK (quantity > 0),
   CONSTRAINT chk_order_items_3 CHECK (total_price >= 0)
@@ -330,7 +367,7 @@ CREATE TABLE IF NOT EXISTS system_settings (
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
--- 8. Banner trang chu (front-end ManageBanners / HeroSlider). CSDL cu: chay npm run migrate.
+-- 8. Banner trang chu (front-end ManageBanners / HeroSlider)
 
 CREATE TABLE IF NOT EXISTS banners (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -366,3 +403,11 @@ CREATE TABLE IF NOT EXISTS auth_tokens (
   KEY idx_auth_tokens_exp (expires_at),
   FOREIGN KEY (user_id) REFERENCES users(id)
 ) ENGINE=InnoDB;
+
+-- 9. Du lieu nen: 3 vai tro (dang ky tai khoan can CUSTOMER). Con lai do seeder nap:
+--    npm run seed:demo -- --yes  (danh muc, san pham, van chuyen, thanh toan, tai khoan mau...)
+
+INSERT IGNORE INTO roles (name, description) VALUES
+('CUSTOMER', 'Khách hàng'),
+('MANAGER', 'Nhân viên quản lý'),
+('ADMIN', 'Quản trị viên');
