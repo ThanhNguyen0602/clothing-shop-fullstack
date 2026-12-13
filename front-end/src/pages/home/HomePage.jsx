@@ -21,7 +21,7 @@ const PERKS = [
   { key: 'size', Icon: ExpandIcon, title: ['Hỗ trợ', 'đổi size'], text: 'Tư vấn chọn size miễn phí', to: '/returns' },
 ];
 
-// Khối cam kết: ba dòng chữ, không ảnh, để ảnh người ở khối danh mục được nổi bật.
+// Khối cam kết: ba dòng chữ, không ảnh, nằm cuối trang ngay trên footer.
 // hm-perks--noel: giao diện Giáng sinh; hết mùa lễ thì xoá class này.
 const PerkSection = () => (
   <section className="hm-section hm-perks hm-perks--noel" aria-labelledby="perks-title">
@@ -156,8 +156,6 @@ const HomePage = () => {
         </section>
       )}
 
-      <PerkSection />
-
       {shopCollections.length > 0 && (
         <section className="hm-section hm-cats" id="categories" aria-labelledby="categories-title">
           <div className="hm-cats__head">
@@ -194,6 +192,9 @@ const HomePage = () => {
         <p>Tìm kiếm những thiết kế phù hợp với phong cách của bạn.</p>
         <Link to="/products" className="fh-primary-btn">Mua sắm ngay ↗</Link>
       </section>
+
+      {/* Cam kết đặt cuối trang, ngay trên footer. */}
+      <PerkSection />
     </div>
   );
 };
