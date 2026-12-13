@@ -5,6 +5,7 @@
 /* Hallmark · dropped perk-delivery-dark.webp, perk-check-dark.webp, perk-size-dark.webp · the perks are a type-led strip so the people photos in the categories lead; the files stay in public/ */
 /* Hallmark · dropped the eyebrows "ƯU ĐÃI MUA SẮM" and "SHOP BY CATEGORY", the shine on "Cam kết" and "theo danh mục", the 01/02/03 counters · 54, 38, 82 name them; headings keep their words */
 /* Hallmark · waive 48 · the rest of this file (hero, shelves, banner, backdrop) keeps its literal colours: out of this redesign's scope; the two new sections read only the hm tokens */
+/* Hallmark · pass 2 (by request: less loose, less empty space) · one container (--hm-max) and one section rhythm (--hm-space) for hero, categories, shelves, banner and perks; one heading size (--hm-head-size); perks moved last, just above the footer */
 
 :root {
   /* Token cho khối cam kết và khối danh mục */
@@ -23,7 +24,12 @@
   --hm-focus: #2a180d;
   --hm-font: "Inter", Arial, sans-serif;
   --hm-radius: 20px;
-  --hm-max: 1200px;
+  /* Nhịp trang: mọi khối cùng một bề ngang và cùng một khoảng cách, để trang liền mạch */
+  --hm-max: 1280px;
+  --hm-gutter: 24px;
+  --hm-space: clamp(40px, 5vw, 64px);
+  --hm-head-gap: 20px;
+  --hm-head-size: clamp(26px, 3vw, 40px);
 
   /* Giáng sinh: chỉ dùng cho .hm-perks--noel, bỏ class đó là về lại giao diện thường */
   --noel-pine: #173a2c;
@@ -84,9 +90,16 @@ body:has(.fashion-home) .public-layout { background: none; }
 
 /* ---------- HERO ---------- */
 
+/* Hero dùng chung khung với các khối bên dưới: cạnh trái phải thẳng hàng từ đầu đến cuối trang. */
+.fashion-home .hero-slider,
+.fashion-home .hero-slider-loading,
+.fashion-home .fh-hero {
+  width: min(100% - var(--hm-gutter), var(--hm-max));
+  margin-inline: auto;
+}
+
 .fashion-home .fh-hero {
   position: relative;
-  margin: 0 12px;
   border-radius: 20px;
   background: #1f1e1d;
 }
@@ -147,20 +160,20 @@ body:has(.fashion-home) .public-layout { background: none; }
 /* ---------- KHỐI CAM KẾT + DANH MỤC ---------- */
 
 .hm-section {
-  width: min(100% - 32px, var(--hm-max));
-  margin: 0 auto;
-  padding-top: 120px;
+  width: min(100% - var(--hm-gutter), var(--hm-max));
+  margin: var(--hm-space) auto 0;
   color: var(--hm-ink);
   font-family: var(--hm-font);
 }
 
-.hm-perks { padding-top: 120px; }
+/* Khối cuối trang, ngay trên footer */
+.hm-perks { margin-bottom: var(--hm-space); }
 
 .hm-title {
   min-width: 0;
   margin: 0;
   color: var(--hm-ink);
-  font-size: clamp(30px, 4vw, 52px);
+  font-size: var(--hm-head-size);
   font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.02em;
@@ -172,7 +185,7 @@ body:has(.fashion-home) .public-layout { background: none; }
 .hm-perks__list {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 32px 0 0;
+  margin: var(--hm-head-gap) 0 0;
   padding: 0;
   overflow: clip;
   border-radius: var(--hm-radius);
@@ -188,7 +201,7 @@ body:has(.fashion-home) .public-layout { background: none; }
   align-items: center;
   gap: 8px 12px;
   height: 100%;
-  padding: 28px 32px;
+  padding: 24px 28px;
   color: var(--hm-ink);
   text-decoration: none;
   transition: background-color 0.2s ease;
@@ -232,14 +245,14 @@ body:has(.fashion-home) .public-layout { background: none; }
 .hm-cats__grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-  margin-top: 40px;
+  gap: var(--hm-gutter);
+  margin-top: var(--hm-head-gap);
 }
 
 .hm-cat {
   position: relative;
   display: flex;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 4 / 5;
   align-items: flex-end;
   overflow: clip;
   isolation: isolate;
@@ -343,9 +356,10 @@ body:has(.fashion-home) .public-layout { background: none; }
 
 /* ---------- KỆ SẢN PHẨM ---------- */
 
-.fashion-home .fh-section { padding: 40px 12px 0; font-family: "Inter", Arial, sans-serif; }
-.fashion-home .fh-section-heading { align-items: flex-end; margin-bottom: 16px; }
-.fashion-home .fh-section-heading h2 { margin: 4px 0 0; color: var(--espresso); font-size: max(24px, min(3vw, 40px)); font-weight: 600; line-height: 1.2; letter-spacing: -0.012em; }
+/* Cùng khung và cùng nhịp với khối danh mục; lưới Bootstrap tự bù gutter nên mép thẻ thẳng mép khung. */
+.fashion-home .fh-section { width: min(100% - var(--hm-gutter), var(--hm-max)); margin: var(--hm-space) auto 0; padding: 0; font-family: var(--hm-font); }
+.fashion-home .fh-section-heading { align-items: flex-end; margin-bottom: var(--hm-head-gap); }
+.fashion-home .fh-section-heading h2 { margin: 4px 0 0; color: var(--espresso); font-size: var(--hm-head-size); font-weight: 600; line-height: 1.2; letter-spacing: -0.012em; }
 
 .fashion-home .fashion-product-card.card { border: 1px solid rgba(255, 250, 240, 0.7); border-radius: 16px; background: var(--milk); box-shadow: 0 8px 20px rgba(58, 33, 15, 0.16); }
 .fashion-home .fashion-product-link:hover .fashion-product-card { box-shadow: 0 20px 38px rgba(58, 33, 15, 0.32); }
@@ -363,7 +377,7 @@ body:has(.fashion-home) .public-layout { background: none; }
 
 /* ---------- BANNER CUỐI + HEADER/FOOTER ---------- */
 
-.fashion-home .fh-bottom-banner { position: relative; gap: 10px; margin: 44px 12px 32px; padding: 36px 20px; overflow: hidden; border-radius: 22px; background: linear-gradient(120deg, #22130a, #4a2d18 55%, #22130a); font-family: "Inter", Arial, sans-serif; box-shadow: 0 16px 34px rgba(58, 33, 15, 0.34); }
+.fashion-home .fh-bottom-banner { position: relative; gap: 10px; width: min(100% - var(--hm-gutter), var(--hm-max)); margin: var(--hm-space) auto 0; padding: 36px 20px; overflow: hidden; border-radius: var(--hm-radius); background: linear-gradient(120deg, #22130a, #4a2d18 55%, #22130a); font-family: var(--hm-font); box-shadow: 0 16px 34px rgba(58, 33, 15, 0.34); }
 .fashion-home .fh-bottom-banner::before { content: ""; position: absolute; inset: 0; background: url("/images/home/milk-silk.webp") center bottom / cover; opacity: 0.35; animation: silk 18s ease-in-out infinite alternate; }
 .fashion-home .fh-bottom-banner > * { position: relative; }
 .fashion-home .fh-bottom-banner h2 { font-weight: 600; letter-spacing: 0.01em; }
@@ -401,9 +415,7 @@ body:has(.fashion-home) .footer-bottom p { color: #b7a288; }
 /* ---------- RESPONSIVE ---------- */
 
 @media (max-width: 991.98px) {
-  .hm-section { padding-top: 96px; }
-  .hm-perks { padding-top: 72px; }
-  .hm-perk { padding: 28px 24px; }
+  .hm-perk { padding: 24px 20px; }
   .hm-cats__grid { gap: 16px; }
   .hm-cat { min-height: 480px; aspect-ratio: auto; }
   .hm-cat::after { background: linear-gradient(to top, var(--hm-scrim) 0%, var(--hm-scrim) 55%, transparent 92%); }
@@ -412,17 +424,15 @@ body:has(.fashion-home) .footer-bottom p { color: #b7a288; }
 
 @media (max-width: 650px) {
   .fashion-home .fh-hero-visual { margin-left: 0; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 40%); mask-image: linear-gradient(to bottom, transparent, #000 40%); }
-  .fashion-home .fh-section { padding-top: 28px; }
+  .fashion-home { --hm-head-gap: 16px; }
   .fashion-home .fh-section-heading { gap: 10px; }
   .lux-view-all { padding: 8px 14px; font-size: 13px; gap: 6px; }
 
-  .hm-section { padding-top: 72px; }
-  .hm-perks { padding-top: 56px; }
-  .hm-perks__list { grid-template-columns: minmax(0, 1fr); margin-top: 24px; }
+  .hm-perks__list { grid-template-columns: minmax(0, 1fr); }
   .hm-perks__list li + li { border-top: 1px solid var(--hm-line); border-left: 0; }
   .hm-perks--noel .hm-perks__list li + li { border-top-color: var(--noel-line); }
   .hm-cats__head { gap: 12px; }
-  .hm-cats__grid { grid-template-columns: minmax(0, 1fr); margin-top: 24px; }
+  .hm-cats__grid { grid-template-columns: minmax(0, 1fr); }
   .hm-cat { min-height: 0; aspect-ratio: 4 / 5; }
   .hm-cat::after { background: linear-gradient(to top, var(--hm-scrim) 0%, var(--hm-scrim) 38%, transparent 82%); }
   .hm-cat h3 { font-size: 40px; }
