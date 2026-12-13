@@ -2,7 +2,6 @@ const fs = require("fs");
 const service = require("../services/bannerService");
 const v = require("../utils/bannerValidation");
 const { parseId } = require("../utils/catalogHelpers");
-const origin = require("../utils/publicOrigin");
 
 // Xoa file vua upload neu request loi truoc khi vao service.
 const guard = async (req, work) => {
@@ -25,14 +24,14 @@ const listAll = async (req, res) => {
 
 const create = async (req, res) => {
   const data = await guard(req, () => v.bannerBody(req.body));
-  const banner = await service.create(data, req.files, origin(req));
+  const banner = await service.create(data, req.files);
 
   res.status(201).json({ success: true, message: "Đã thêm banner", data: banner });
 };
 
 const update = async (req, res) => {
   const [id, data] = await guard(req, () => [parseId(req.params.id), v.bannerBody(req.body)]);
-  const banner = await service.update(id, data, req.files, origin(req));
+  const banner = await service.update(id, data, req.files);
 
   res.json({ success: true, message: "Đã cập nhật banner", data: banner });
 };

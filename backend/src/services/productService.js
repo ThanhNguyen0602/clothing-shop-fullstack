@@ -110,7 +110,14 @@ const changeStatus = async (id, value) => withTransaction(async (db) => {
 
 // Luu tu form front-end (productFormBody). Tao moi thi server tu sinh slug + SKU tu ten.
 // file: anh tai len kem form (neu co) -> them vao bo suu tap va dat lam anh chinh.
-const saveForm = async (data, id = null, file = null, origin = "") => {
+const saveForm = async (data, id = null, file = null) => {
+  // Kiem tra chu ky file TRUOC khi ghi CSDL: file doi duoi (.txt -> .jpg) bi tu choi ngay,
+  // khong de lai san pham da tao khien Manager bam luu lai va sinh ban trung (slug -2).
+  if (file && !await imageService.realImage(file.path)) {
+    await fs.promises.unlink(file.path).catch(() => {});
+    fail(400, "Nội dung file không phải ảnh hợp lệ");
+  }
+
   let productId;
 
   try {
@@ -147,7 +154,7 @@ const saveForm = async (data, id = null, file = null, origin = "") => {
   }
 
   if (file) {
-    const item = await imageService.add(productId, file, origin);
+    const item = await imageService.add(productId, file);
     const newest = item.images.reduce((a, b) => (a.id > b.id ? a : b));
 
     if (!newest.is_primary) await imageService.setPrimary(productId, newest.id);

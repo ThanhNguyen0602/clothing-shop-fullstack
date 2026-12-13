@@ -48,7 +48,7 @@ const realImage = async (file) => {
   }
 };
 
-const add = async (productId, file, origin) => {
+const add = async (productId, file) => {
   if (!file) fail(400, "Chưa chọn ảnh (trường image)");
 
   try {
@@ -61,7 +61,8 @@ const add = async (productId, file, origin) => {
 
       if (current.length >= 10) fail(409, "Mỗi sản phẩm tối đa 10 ảnh");
 
-      const url = `${origin}/uploads/products/${file.filename}`;
+      // Luu duong dan tuong doi: front-end (imageSrc) tu ghep domain backend, doi domain khong hong anh.
+      const url = `/uploads/products/${file.filename}`;
 
       await images.insert(db, productId, url, current.length === 0, current.length);
 

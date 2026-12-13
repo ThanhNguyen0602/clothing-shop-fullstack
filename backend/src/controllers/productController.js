@@ -6,7 +6,6 @@ const { productBody, productFormBody, variantBody, statusBody } =
 const { parseId } = require("../utils/catalogHelpers");
 const { parseProductQuery } = require("../utils/productQuery");
 const present = require("../utils/presenters");
-const origin = require("../utils/publicOrigin");
 
 // GET /api/products va /api/products/search: { success, data: [...], pagination: { total, pages } }.
 const listPublic = async (req, res) => {
@@ -50,7 +49,7 @@ const withUploadCleanup = async (req, work) => {
 const create = async (req, res) => {
   const data = isForm(req)
     ? await service.saveForm(await withUploadCleanup(req, () => productFormBody(req.body)),
-      null, req.file, origin(req))
+      null, req.file)
     : await service.save(productBody(req.body));
 
   res.status(201).json({ success: true, message: "Đã tạo sản phẩm", data: present.product(data) });
@@ -60,7 +59,7 @@ const update = async (req, res) => {
   const id = await withUploadCleanup(req, () => parseId(req.params.id));
   const data = isForm(req)
     ? await service.saveForm(await withUploadCleanup(req, () => productFormBody(req.body)),
-      id, req.file, origin(req))
+      id, req.file)
     : await service.save(productBody(req.body), id);
 
   res.json({ success: true, message: "Đã cập nhật sản phẩm", data: present.product(data) });

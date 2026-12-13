@@ -3,7 +3,6 @@ const service = require("../services/productImageService");
 const { parseId } = require("../utils/catalogHelpers");
 const present = require("../utils/presenters");
 // URL anh tuyet doi (http/https) de khop validation images cua PUT san pham buoi 04.
-const origin = require("../utils/publicOrigin");
 
 const add = async (req, res) => {
   let id;
@@ -15,7 +14,7 @@ const add = async (req, res) => {
     throw error;
   }
 
-  const data = await service.add(id, req.file, origin(req));
+  const data = await service.add(id, req.file);
 
   res.status(201).json({ success: true, message: "Đã thêm ảnh", data: present.product(data) });
 };
