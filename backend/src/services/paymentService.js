@@ -4,12 +4,10 @@ const payments = require("../models/paymentModel");
 const withTransaction = require("../utils/withTransaction");
 const { fail } = require("../utils/catalogHelpers");
 const signature = require("../utils/paymentSignature");
+const { mockPaymentEnabled } = require("../utils/mockPayment");
 
 const mockEnabled = () => {
-  if (process.env.NODE_ENV === "production" ||
-      process.env.ENABLE_MOCK_PAYMENT !== "true") {
-    fail(403, "Thanh toán mô phỏng đang tắt");
-  }
+  if (!mockPaymentEnabled()) fail(403, "Thanh toán mô phỏng đang tắt");
 };
 
 const ownOrder = async (db, id, userId) => {

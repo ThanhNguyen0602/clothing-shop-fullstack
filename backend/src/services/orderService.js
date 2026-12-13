@@ -10,8 +10,14 @@ const { shippingFeeCents, shippingConfig } = require("../utils/pricing");
 const present = require("../utils/presenters");
 const coupons = require("./couponService");
 const couponModel = require("../models/couponModel");
+const { mockPaymentEnabled } = require("../utils/mockPayment");
 
 const create = (userId, body) => withTransaction(async (db) => {
+  // Chan truoc khi khoa gio va tru kho: thanh toan mo phong tat thi don online se ket mai.
+  if (body.payment_method === "SIMULATED" && !mockPaymentEnabled()) {
+    fail(409, "Thanh toán online đang tạm tắt, vui lòng chọn COD");
+  }
+
   const cartId = await cart.lockCart(db, userId);
   const rows = await cart.items(db, cartId);
   // Khong chon dong cu the (front-end) => dat toan bo gio.

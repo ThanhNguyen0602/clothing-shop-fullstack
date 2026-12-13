@@ -12,7 +12,7 @@
 // Giu nguyen: roles (chi bo sung), users ngoai danh sach mau, coupons, audit_logs, notifications.
 // Xoa va nap lai: danh muc, thuong hieu, san pham, anh, bien the, banner, phuong thuc van
 // chuyen/thanh toan, gio hang, don hang, thanh toan, danh gia, dia chi cua tai khoan mau.
-// Can chay `npm run migrate` truoc (bang product_variants, banners).
+// Can tao CSDL bang database/schema.sql truoc (CSDL tao tu schema cu: chay them `npm run migrate`).
 
 const bcrypt = require("bcrypt");
 const pool = require("../config/database");
@@ -322,7 +322,9 @@ const seedOrders = async (db, users, products, store, addresses) => {
     const fee = Number(shippingFeeCents(BigInt(subtotal) * 100n) / 100n);
 
     // Moc thoi gian: dat luc (now - days, 9h sang + index de khong trung), moi buoc +6 gio.
-    const created = new Date(now - o.days * 86400000 - (ORDERS.length - index) * 600000);
+    // Don cho thanh toan: dat 5 phut truoc, de server khong tu huy ngay (PAYMENT_TIMEOUT_MINUTES).
+    const created = o.status === "PENDING_PAYMENT" ? new Date(now - 5 * 60000)
+      : new Date(now - o.days * 86400000 - (ORDERS.length - index) * 600000);
     const at = (step) => new Date(Math.min(created.getTime() + step * 6 * 3600000, now - 60000));
 
     // Chuoi trang thai da di qua.
@@ -426,7 +428,7 @@ const run = async () => {
     db = await pool.getConnection();
 
     for (const table of ["product_variants", "banners"]) {
-      if (!await hasTable(db, table)) throw new Error(`Thiếu bảng ${table}: chạy "npm run migrate" trước`);
+      if (!await hasTable(db, table)) throw new Error(`Thiếu bảng ${table}: chạy database/schema.sql (CSDL cũ: "npm run migrate") trước`);
     }
 
     if (!CONFIRMED) {
