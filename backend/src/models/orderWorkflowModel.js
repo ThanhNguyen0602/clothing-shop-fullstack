@@ -1,4 +1,5 @@
 const variants = require("./variantModel");
+const limitClause = require("../utils/limitClause");
 
 const lock = async (db, id) => {
   const [rows] = await db.execute(`SELECT o.*, pm.code AS payment_method
@@ -57,8 +58,8 @@ const list = async (db, page, limit, filters = {}) => {
     FROM orders o JOIN payment_methods pm ON pm.id = o.payment_method_id
     JOIN users u ON u.id = o.user_id
     WHERE ${conditions.join(" AND ")}
-    ORDER BY o.id DESC LIMIT ? OFFSET ?`,
-    [...params, String(limit + 1), String((page - 1) * limit)]);
+    ORDER BY o.id DESC ${limitClause(limit + 1, (page - 1) * limit)}`,
+    params);
 
   return { items: rows.slice(0, limit),
     pagination: { page, limit, has_next: rows.length > limit } };

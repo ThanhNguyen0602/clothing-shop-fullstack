@@ -1,3 +1,5 @@
+const limitClause = require("../utils/limitClause");
+
 const publicProduct = async (db, id) => {
   const [rows] = await db.execute(`SELECT p.id FROM products p
     JOIN categories c ON c.id = p.category_id
@@ -14,8 +16,8 @@ const list = async (db, productId, page, limit) => {
     r.updated_at, u.full_name AS user_name
     FROM reviews r JOIN users u ON u.id = r.user_id
     WHERE r.product_id = ? AND r.status = 'VISIBLE'
-    ORDER BY r.id DESC LIMIT ? OFFSET ?`,
-    [productId, String(limit + 1), String((page - 1) * limit)]);
+    ORDER BY r.id DESC ${limitClause(limit + 1, (page - 1) * limit)}`,
+    [productId]);
 
   return { items: rows.slice(0, limit), summary: stats[0],
     pagination: { page, limit, has_next: rows.length > limit } };
@@ -92,8 +94,7 @@ const management = async (db, page, limit) => {
     r.rating, r.title, r.content, r.status, r.moderation_reason, r.created_at
     FROM reviews r JOIN users u ON u.id = r.user_id
     JOIN products p ON p.id = r.product_id
-    ORDER BY r.id DESC LIMIT ? OFFSET ?`,
-    [String(limit + 1), String((page - 1) * limit)]);
+    ORDER BY r.id DESC ${limitClause(limit + 1, (page - 1) * limit)}`);
 
   return { items: rows.slice(0, limit),
     pagination: { page, limit, has_next: rows.length > limit } };
@@ -107,8 +108,8 @@ const mine = async (db, userId, page, limit) => {
     JOIN order_items oi ON oi.id = r.order_item_id
     JOIN orders o ON o.id = oi.order_id
     WHERE r.user_id = ? AND o.user_id = ?
-    ORDER BY r.id DESC LIMIT ? OFFSET ?`,
-    [userId, userId, String(limit + 1), String((page - 1) * limit)]);
+    ORDER BY r.id DESC ${limitClause(limit + 1, (page - 1) * limit)}`,
+    [userId, userId]);
 
   return { items: rows.slice(0, limit),
     pagination: { page, limit, has_next: rows.length > limit } };

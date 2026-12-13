@@ -1,3 +1,5 @@
+const limitClause = require("../utils/limitClause");
+
 const escapeLike = (value) => value.replace(/[!%_]/g, (char) => `!${char}`);
 
 const listUsers = async (db, query) => {
@@ -23,8 +25,8 @@ const listUsers = async (db, query) => {
   const [rows] = await db.execute(
     `SELECT u.id, u.full_name, u.email, u.phone, u.status, r.name AS role, u.created_at
      FROM users u JOIN roles r ON r.id = u.role_id
-     WHERE ${conditions.join(" AND ")} ORDER BY u.id DESC LIMIT ? OFFSET ?`,
-    [...params, String(query.limit + 1), String((query.page - 1) * query.limit)]);
+     WHERE ${conditions.join(" AND ")} ORDER BY u.id DESC ${limitClause(query.limit + 1, (query.page - 1) * query.limit)}`,
+    params);
 
   return { items: rows.slice(0, query.limit),
     pagination: { page: query.page, limit: query.limit, has_next: rows.length > query.limit } };
@@ -98,8 +100,8 @@ const listAudit = async (db, { page, limit, action }) => {
     a.old_values, a.new_values, a.ip_address, a.created_at, u.full_name AS actor_name,
     u.email AS actor_email
     FROM audit_logs a LEFT JOIN users u ON u.id = a.user_id ${where}
-    ORDER BY a.id DESC LIMIT ? OFFSET ?`,
-    [...params, String(limit + 1), String((page - 1) * limit)]);
+    ORDER BY a.id DESC ${limitClause(limit + 1, (page - 1) * limit)}`,
+    params);
 
   return { items: rows.slice(0, limit), pagination: { page, limit, has_next: rows.length > limit } };
 };

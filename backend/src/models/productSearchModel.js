@@ -1,4 +1,5 @@
 const { SORTS, STATS_COLUMNS } = require("../utils/productQuery");
+const limitClause = require("../utils/limitClause");
 
 const escapeLike = (value) => value.replace(/[!%_]/g, (char) => `!${char}`);
 
@@ -62,8 +63,8 @@ const search = async (db, query) => {
        p.short_description, p.original_price, p.sale_price, p.stock_quantity,
        p.thumbnail, p.status, p.created_at, ${STATS_COLUMNS}
      ${from} WHERE ${where}
-     ORDER BY ${orderBy} LIMIT ? OFFSET ?`,
-    [...params, String(query.limit), String(query.offset)]
+     ORDER BY ${orderBy} ${limitClause(query.limit, query.offset)}`,
+    params
   );
 
   return { rows, total: Number(counts[0].total) };

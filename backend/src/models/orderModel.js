@@ -1,5 +1,6 @@
 const pool = require("../config/database");
 const variants = require("./variantModel");
+const limitClause = require("../utils/limitClause");
 
 const insert = async (db, userId, body, totals, paymentId, code, status) => {
   const [result] = await db.execute(`INSERT INTO orders
@@ -49,8 +50,8 @@ const list = async (userId, page, limit) => {
     pm.code AS payment_method, o.order_status, o.cancel_request_status, o.created_at
     FROM orders o JOIN payment_methods pm ON pm.id = o.payment_method_id
     WHERE o.user_id = ?
-    ORDER BY o.id DESC LIMIT ? OFFSET ?`,
-    [userId, String(limit + 1), String((page - 1) * limit)]);
+    ORDER BY o.id DESC ${limitClause(limit + 1, (page - 1) * limit)}`,
+    [userId]);
 
   return { items: rows.slice(0, limit),
     pagination: { page, limit, has_next: rows.length > limit } };
