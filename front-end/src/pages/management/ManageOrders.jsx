@@ -21,14 +21,35 @@ const ManageOrders = () => {
   const toast = useToast();
   const [items, setItems] = useState([]);
   const [status, setStatus] = useState('');
+  // Ô tìm kiếm chỉ áp dụng khi bấm Tìm; các bộ lọc khác áp dụng ngay.
+  const [keyword, setKeyword] = useState('');
+  const [filters, setFilters] = useState({ search: '', payment_method: '', from: '', to: '' });
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState(null);
 
   const refresh = useCallback(() => api.get('management/orders', {
-    params: status === REQUESTS ? { cancel_request: 'pending' } : { status: status || undefined },
+    params: {
+      ...(status === REQUESTS ? { cancel_request: 'pending' } : { status: status || undefined }),
+      search: filters.search || undefined,
+      payment_method: filters.payment_method || undefined,
+      from: filters.from || undefined,
+      to: filters.to || undefined,
+    },
   })
     .then(response => { setItems(response.data.data || []); setError(''); })
-    .catch(err => setError(apiError(err))), [status]);
+    .catch(err => setError(apiError(err))), [status, filters]);
+
+  const setFilter = (key, value) => setFilters(current => ({ ...current, [key]: value }));
+  const search = event => {
+    event.preventDefault();
+    setFilter('search', keyword.trim());
+  };
+  const resetFilters = () => {
+    setKeyword('');
+    setStatus('');
+    setFilters({ search: '', payment_method: '', from: '', to: '' });
+  };
+  const filtered = status || Object.values(filters).some(Boolean);
 
   useEffect(() => { refresh(); }, [refresh]);
 
@@ -57,11 +78,32 @@ const ManageOrders = () => {
       <h1 className="page-title mt-2">Quản lý đơn hàng</h1>
       {error && <Alert variant="danger">{error}</Alert>}
 
-      <Form.Select className="my-3" style={{ maxWidth: 260 }} value={status} onChange={event => setStatus(event.target.value)}>
-        <option value="">Tất cả trạng thái</option>
-        <option value={REQUESTS}>Có yêu cầu hủy chờ duyệt</option>
-        {Object.entries(ORDER_STATUS).map(([value, meta]) => <option key={value} value={value}>{meta.label}</option>)}
-      </Form.Select>
+      <Form className="order-filters my-3" onSubmit={search}>
+        <Form.Control type="search" placeholder="Mã đơn (#12), tên người nhận, email" value={keyword}
+          aria-label="Tìm đơn hàng" onChange={event => setKeyword(event.target.value)} />
+        <Button type="submit" variant="dark">Tìm</Button>
+        <Form.Select value={status} aria-label="Lọc theo trạng thái" onChange={event => setStatus(event.target.value)}>
+          <option value="">Tất cả trạng thái</option>
+          <option value={REQUESTS}>Có yêu cầu hủy chờ duyệt</option>
+          {Object.entries(ORDER_STATUS).map(([value, meta]) => <option key={value} value={value}>{meta.label}</option>)}
+        </Form.Select>
+        <Form.Select value={filters.payment_method} aria-label="Lọc theo phương thức thanh toán"
+          onChange={event => setFilter('payment_method', event.target.value)}>
+          <option value="">Mọi phương thức</option>
+          {Object.entries(PAYMENT_METHOD).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </Form.Select>
+        <Form.Group className="order-filters__date">
+          <Form.Label htmlFor="order-from">Từ ngày</Form.Label>
+          <Form.Control id="order-from" type="date" value={filters.from} max={filters.to || undefined}
+            onChange={event => setFilter('from', event.target.value)} />
+        </Form.Group>
+        <Form.Group className="order-filters__date">
+          <Form.Label htmlFor="order-to">Đến ngày</Form.Label>
+          <Form.Control id="order-to" type="date" value={filters.to} min={filters.from || undefined}
+            onChange={event => setFilter('to', event.target.value)} />
+        </Form.Group>
+        {filtered && <Button variant="link" onClick={resetFilters}>Xóa bộ lọc</Button>}
+      </Form>
 
       <div className="table-responsive">
         <Table hover className="align-middle">
@@ -98,7 +140,7 @@ const ManageOrders = () => {
             ))}
           </tbody>
         </Table>
-        {!items.length && <p className="text-muted text-center py-4">Không có đơn hàng.</p>}
+        {!items.length && <p className="text-muted text-center py-4">{filtered ? 'Không tìm thấy đơn hàng phù hợp.' : 'Không có đơn hàng.'}</p>}
       </div>
     </Container>
   );

@@ -26,6 +26,34 @@ const simulate = async (req, res) => {
   res.json({ success: true, data });
 };
 
+// Khach thao tac tren trang cong mo phong; tra ve ket qua da ky de chuyen sang trang ket qua.
+const gateway = async (req, res) => {
+  v.object(req.body, ["transaction_code", "status"]);
+
+  const data = await service.gateway(parseId(req.params.id), req.user.id,
+    v.text(req.body.transaction_code, 255), v.choice(req.body.status, ["SUCCESS", "FAILED"]));
+
+  res.json({ success: true, data });
+};
+
+// GET /api/payments/callback?order_id&transaction_code&status&signature
+const callback = async (req, res) => {
+  const keys = ["order_id", "transaction_code", "status", "signature"];
+
+  v.object(req.query, keys);
+
+  const read = (key) => v.text(Array.isArray(req.query[key]) ? null : req.query[key], 255);
+  const data = await service.callback(req.user.id, {
+    order_id: parseId(req.query.order_id),
+    transaction_code: read("transaction_code"),
+    status: v.choice(req.query.status, ["SUCCESS", "FAILED"]),
+    signature: read("signature")
+  });
+
+  res.json({ success: true, data,
+    message: data.status === "SUCCESS" ? "Thanh toán thành công" : "Thanh toán thất bại" });
+};
+
 const collectCod = async (req, res) => {
   v.object(req.body, []);
 
@@ -40,4 +68,4 @@ const management = async (req, res) => {
   res.json({ success: true, data });
 };
 
-module.exports = { list, management, create, simulate, collectCod };
+module.exports = { list, management, create, simulate, gateway, callback, collectCod };

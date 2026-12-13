@@ -13,16 +13,38 @@ const toDbStatuses = (value) => present.ORDER_STATUS_IN[value] ||
 
 // Trang Quan ly don doc data la MANG; mac dinh tra toi da 200 don moi nhat.
 const list = async (req, res) => {
-  const { page, limit } = v.page(req.query, ["status", "search", "cancel_request"],
-    { limit: 200, max: 200 });
+  const { page, limit } = v.page(req.query,
+    ["status", "search", "cancel_request", "payment_method", "from", "to"], { limit: 200, max: 200 });
   const one = (key) => {
     if (req.query[key] === undefined || req.query[key] === "") return undefined;
 
     return v.text(Array.isArray(req.query[key]) ? null : req.query[key], 60);
   };
+  const day = (key) => {
+    const value = one(key);
+
+    if (value === undefined) return undefined;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(Date.parse(value))) {
+      fail(400, `${key} phải có dạng YYYY-MM-DD`);
+    }
+
+    return value;
+  };
   const status = one("status");
+  const method = one("payment_method");
+
+  if (method !== undefined && !["COD", "SIMULATED"].includes(method.toUpperCase())) {
+    fail(400, "payment_method chỉ nhận cod hoặc simulated");
+  }
+
+  const from = day("from");
+  const to = day("to");
+
+  if (from && to && from > to) fail(400, "from không được sau to");
+
   const filters = { statuses: status ? toDbStatuses(status) : undefined, search: one("search"),
-    cancelRequested: req.query.cancel_request === "pending" };
+    cancelRequested: req.query.cancel_request === "pending",
+    paymentMethod: method?.toUpperCase(), from, to };
   const result = await service.list(page, limit, filters);
 
   res.json({ success: true, data: result.items.map(present.order),

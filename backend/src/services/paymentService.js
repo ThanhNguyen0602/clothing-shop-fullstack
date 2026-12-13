@@ -3,6 +3,7 @@ const orders = require("../models/orderWorkflowModel");
 const payments = require("../models/paymentModel");
 const withTransaction = require("../utils/withTransaction");
 const { fail } = require("../utils/catalogHelpers");
+const signature = require("../utils/paymentSignature");
 
 const mockEnabled = () => {
   if (process.env.NODE_ENV === "production" ||
@@ -94,6 +95,42 @@ const simulate = (id, code, status, actorId) => withTransaction(async (db) => {
   return { id: attempt.id, status };
 });
 
+// Cong thanh toan mo phong phia khach: khach bam Thanh toan/Huy tren trang cong,
+// cong tra ve ket qua kem chu ky (chua doi trang thai don o buoc nay).
+const gateway = (id, userId, code, status) => withTransaction(async (db) => {
+  mockEnabled();
+
+  const order = await ownOrder(db, id, userId);
+  const attempt = await payments.lock(db, id, code);
+
+  if (!attempt || order.payment_method !== "SIMULATED") fail(404, "Không tìm thấy giao dịch của đơn");
+
+  if (attempt.status !== "PENDING" || order.order_status !== "PENDING_PAYMENT") {
+    fail(409, "Giao dịch đã kết thúc hoặc đơn không còn chờ thanh toán");
+  }
+
+  const result = { orderId: id, transactionCode: code, status };
+
+  return { order_id: id, transaction_code: code, status, amount: attempt.amount,
+    signature: signature.sign(result) };
+});
+
+// Callback: he thong xac minh chu ky cua cong roi moi cap nhat thanh toan va trang thai don.
+const callback = async (userId, data) => {
+  mockEnabled();
+
+  if (!signature.verify({ orderId: data.order_id, transactionCode: data.transaction_code,
+    status: data.status }, data.signature)) {
+    fail(400, "Chữ ký cổng thanh toán không hợp lệ");
+  }
+
+  await withTransaction((db) => ownOrder(db, data.order_id, userId));
+
+  const result = await simulate(data.order_id, data.transaction_code, data.status, userId);
+
+  return { ...result, order_id: data.order_id, transaction_code: data.transaction_code };
+};
+
 const collectCod = (id) => withTransaction(async (db) => {
   const order = await orders.lock(db, id);
 
@@ -113,4 +150,4 @@ const collectCod = (id) => withTransaction(async (db) => {
   return { id, payment_status: "PAID" };
 });
 
-module.exports = { list, management, create, simulate, collectCod };
+module.exports = { list, management, create, simulate, gateway, callback, collectCod };

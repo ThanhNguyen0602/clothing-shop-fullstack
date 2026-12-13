@@ -114,6 +114,45 @@ const run = async () => {
     await check("B7", "xóa đánh giá", "DELETE", `/reviews/${rid}`, { token: C }, [200, 204]);
   }
   await check("B16", "manager list reviews", "GET", "/management/reviews", { token: M }, 200);
+  // Đề bài: cổng thanh toán mô phỏng phía khách (ký kết quả, callback xác minh) + chọn dòng giỏ
+  await req("DELETE", "/cart", { token: C });
+  await req("POST", "/cart", { token: C, body: { product_id: p0?.id, quantity: 1, ...(v ? { variant_id: v.id } : {}) } });
+  const pick = (await req("GET", "/cart", { token: C })).j?.data || [];
+  await check("ĐB", "đặt hàng dòng không thuộc giỏ", "POST", "/orders", { token: C, body: { receiver_name: "A", receiver_phone: "0912345678", shipping_address: "x", payment_method: "simulated", cart_item_ids: [999999] } }, 409);
+  const og = await check("ĐB", "đặt hàng chọn dòng giỏ (simulated)", "POST", "/orders", { token: C, body: { receiver_name: "Khách Một", receiver_phone: "0912345678", shipping_address: "1 Lê Lợi", payment_method: "simulated", cart_item_ids: pick.map((x) => x.id) } }, 201);
+  const oid3 = og.j?.data?.id;
+  const s3 = await req("POST", `/orders/${oid3}/payments`, { token: C, body: {} });
+  const code3 = s3.j?.data?.transaction_code;
+  await check("ĐB", "cổng: khách khác không mở được", "POST", `/orders/${oid3}/payments/gateway`, { token: C2, body: { transaction_code: code3, status: "SUCCESS" } }, 404);
+  const g3 = await check("ĐB", "cổng: khách xác nhận thanh toán", "POST", `/orders/${oid3}/payments/gateway`, { token: C, body: { transaction_code: code3, status: "SUCCESS" } }, 200);
+  const sig = g3.j?.data?.signature;
+  const cb = (status, signature) => `/payments/callback?order_id=${oid3}&transaction_code=${encodeURIComponent(code3)}&status=${status}&signature=${signature}`;
+  await check("ĐB", "callback: sửa kết quả -> sai chữ ký", "GET", cb("FAILED", sig), { token: C }, 400);
+  await check("ĐB", "callback: chữ ký giả", "GET", cb("SUCCESS", "0".repeat(64)), { token: C }, 400);
+  await check("ĐB", "callback: khách khác", "GET", cb("SUCCESS", sig), { token: C2 }, 404);
+  await check("ĐB", "callback: hợp lệ", "GET", cb("SUCCESS", sig), { token: C }, 200);
+  const paid3 = (await req("GET", `/orders/${oid3}/payments`, { token: C })).j?.data;
+  results.push({ group: "ĐB", name: `sau callback: ${paid3?.order_status}/${paid3?.payment_status}`, ok: paid3?.order_status === "PENDING_CONFIRMATION" && paid3?.payment_status === "PAID" });
+  await check("ĐB", "cổng: giao dịch đã kết thúc", "POST", `/orders/${oid3}/payments/gateway`, { token: C, body: { transaction_code: code3, status: "FAILED" } }, 409);
+  // Đề bài: tìm/lọc đơn cho Manager
+  const byId = await check("ĐB", "tìm đơn theo #mã", "GET", `/management/orders?search=%23${oid3}`, { token: M }, 200);
+  results.push({ group: "ĐB", name: "tìm #mã ra đúng 1 đơn", ok: byId.j?.data?.length === 1 && byId.j.data[0].id === oid3 });
+  const cod = await check("ĐB", "lọc phương thức cod", "GET", "/management/orders?payment_method=cod", { token: M }, 200);
+  results.push({ group: "ĐB", name: "lọc cod chỉ ra đơn cod", ok: (cod.j?.data || []).every((x) => x.payment_method === "cod") });
+  await check("ĐB", "lọc theo ngày", "GET", "/management/orders?from=2020-01-01&to=2099-12-31", { token: M }, 200);
+  await check("ĐB", "lọc ngày sai thứ tự", "GET", "/management/orders?from=2026-12-31&to=2026-01-01", { token: M }, 400);
+  await check("ĐB", "lọc phương thức lạ", "GET", "/management/orders?payment_method=bitcoin", { token: M }, 400);
+  // Đề bài: dashboard doanh thu theo kỳ, hết hàng
+  for (const period of ["day", "month", "year"]) {
+    const d = await check("ĐB", `dashboard period=${period}`, "GET", `/management/dashboard?period=${period}`, { token: M }, 200);
+    results.push({ group: "ĐB", name: `revenue_series ${period}`, ok: Array.isArray(d.j?.data?.revenue_series) && Array.isArray(d.j?.data?.out_of_stock_items) && typeof d.j?.data?.products_sold === "number" });
+  }
+  await check("ĐB", "dashboard period lạ", "GET", "/management/dashboard?period=week", { token: M }, 400);
+  // Đề bài: xóa toàn bộ giỏ
+  await req("POST", "/cart", { token: C, body: { product_id: p0?.id, quantity: 1, ...(v ? { variant_id: v.id } : {}) } });
+  await check("ĐB", "xóa toàn bộ giỏ", "DELETE", "/cart", { token: C }, [200, 204]);
+  const emptied = (await req("GET", "/cart", { token: C })).j?.data || [];
+  results.push({ group: "ĐB", name: "giỏ rỗng sau khi xóa toàn bộ", ok: emptied.length === 0 });
   // B13/B17 management
   await check("B13", "dashboard", "GET", "/management/dashboard", { token: M }, 200);
   await check("B13", "management products", "GET", "/management/products", { token: M }, 200);

@@ -1,15 +1,15 @@
 # Checklist kiểm thử (Buổi 18)
 
-Môi trường: MySQL 8.0.46, Node 22, dữ liệu `npm run seed:demo -- --yes`. Ngày chạy: 10/12/2026.
+Môi trường: MySQL 8.0.46, Node 22, dữ liệu `npm run seed:demo -- --yes`. Ngày chạy: 10/12/2026, cập nhật 13/12/2026 sau khi đối chiếu đề bài.
 
 ## Tổng hợp
 
 | Hạng mục | Công cụ | Kết quả |
 |---|---|---|
-| Kiểm thử API tự động | `npm run test:api` (backend/tests/api-smoke.mjs) | 97/97 đạt |
+| Kiểm thử API tự động | `npm run test:api` (backend/tests/api-smoke.mjs) | 123/123 đạt |
 | Bộ Postman | `docs/postman/clothing-shop.postman_collection.json` (newman) | 66 request, 61/61 assertion đạt |
 | Test front-end | `npm test --prefix front-end` | 8/8 đạt |
-| Lint | `npm run lint --prefix front-end` | 0 lỗi (17 cảnh báo luật React Compiler) |
+| Lint | `npm run lint --prefix front-end` | 0 lỗi, 0 cảnh báo |
 | Build | `npm run build --prefix front-end` | Thành công, không cảnh báo kích thước |
 | Giao diện | Playwright (Chromium), 4 vai trò, màn 1366px và 390px | 36 trang, không lỗi JS/API |
 
@@ -22,15 +22,17 @@ Môi trường: MySQL 8.0.46, Node 22, dữ liệu `npm run seed:demo -- --yes`.
 | 3 | Đăng nhập chuyển hướng theo vai trò (Customer về /, Manager/Admin về /management) | Đạt |
 | 4 | Customer vào /management ra trang 403; Manager vào trang Người dùng ra 403 | Đạt |
 | 5 | Chi tiết sản phẩm bắt chọn màu và size trước khi thêm giỏ | Đạt |
-| 6 | Thêm giỏ, tăng giảm số lượng, tạm tính, gợi ý miễn phí giao hàng | Đạt |
+| 6 | Thêm giỏ, tăng giảm hoặc gõ trực tiếp số lượng, chọn từng sản phẩm để thanh toán, xóa toàn bộ giỏ, tạm tính theo dòng đã chọn | Đạt |
 | 7 | Checkout: chọn địa chỉ đã lưu, COD hoặc online, đặt hàng thành công, ra trang /order-success/:id | Đạt |
-| 8 | Customer bấm "Thanh toán ngay" tạo phiên; Manager bấm "Thành công"; đơn chuyển Đã thanh toán | Đạt |
+| 8 | Đặt hàng online chuyển thẳng sang cổng TV Pay; khách bấm "Xác nhận thanh toán", trang kết quả báo thành công, đơn chuyển Đã thanh toán. Manager vẫn đóng vai cổng được cho phiên khách bỏ dở | Đạt |
 | 9 | Tab "Đánh giá của tôi" hiện đánh giá kèm lý do ẩn; sửa, xóa được | Đạt |
 | 10 | Admin: tìm, lọc người dùng, xem chi tiết, khóa/mở khóa, đổi vai trò, tạo Manager | Đạt |
 | 11 | Admin: cấu hình phí giao hàng, bật/tắt phương thức thanh toán; Checkout chỉ hiện phương thức đang bật | Đạt |
-| 12 | Dashboard: số liệu, đơn theo trạng thái, bán chạy, cảnh báo tồn kho thấp | Đạt |
+| 12 | Dashboard: số liệu, sản phẩm đã bán, đơn theo trạng thái, doanh thu theo ngày/tháng/năm, bán chạy, sắp hết hàng, hết hàng | Đạt |
 | 13 | /manager/... và /admin chuyển về /management/... | Đạt |
 | 14 | Responsive màn 390px: trang chủ, danh sách, chi tiết sản phẩm hiển thị đúng | Đạt |
+| 15 | Quản lý đơn: tìm theo mã (#12), tên, email; lọc trạng thái, phương thức thanh toán, khoảng ngày đặt | Đạt |
+| 16 | Giỏ hàng, cổng TV Pay, trang kết quả, bộ lọc quản lý đơn ở 390px và 768px: không tràn ngang | Đạt |
 
 ## Chi tiết kiểm thử API
 
@@ -190,6 +192,37 @@ Môi trường: MySQL 8.0.46, Node 22, dữ liệu `npm run seed:demo -- --yes`.
 |---|---|---|---|
 | coupons public | 404 | 200,404 | Đạt |
 | logout | 200 | 200,204,400 | Đạt |
+
+### Đối chiếu đề bài (13/12/2026) – cổng thanh toán, chọn dòng giỏ, tìm/lọc đơn, dashboard
+
+| Tình huống | Mã nhận | Mong đợi | Kết quả |
+|---|---|---|---|
+| đặt hàng dòng không thuộc giỏ | 409 | 409 | Đạt |
+| đặt hàng chọn dòng giỏ (simulated) | 201 | 201 | Đạt |
+| cổng: khách khác không mở được | 404 | 404 | Đạt |
+| cổng: khách xác nhận thanh toán | 200 | 200 | Đạt |
+| callback: sửa kết quả -> sai chữ ký | 400 | 400 | Đạt |
+| callback: chữ ký giả | 400 | 400 | Đạt |
+| callback: khách khác | 404 | 404 | Đạt |
+| callback: hợp lệ | 200 | 200 | Đạt |
+| sau callback: PENDING_CONFIRMATION/PAID | - | đúng dữ liệu | Đạt |
+| cổng: giao dịch đã kết thúc | 409 | 409 | Đạt |
+| tìm đơn theo #mã | 200 | 200 | Đạt |
+| tìm #mã ra đúng 1 đơn | - | đúng dữ liệu | Đạt |
+| lọc phương thức cod | 200 | 200 | Đạt |
+| lọc cod chỉ ra đơn cod | - | đúng dữ liệu | Đạt |
+| lọc theo ngày | 200 | 200 | Đạt |
+| lọc ngày sai thứ tự | 400 | 400 | Đạt |
+| lọc phương thức lạ | 400 | 400 | Đạt |
+| dashboard period=day | 200 | 200 | Đạt |
+| revenue_series day | - | đúng dữ liệu | Đạt |
+| dashboard period=month | 200 | 200 | Đạt |
+| revenue_series month | - | đúng dữ liệu | Đạt |
+| dashboard period=year | 200 | 200 | Đạt |
+| revenue_series year | - | đúng dữ liệu | Đạt |
+| dashboard period lạ | 400 | 400 | Đạt |
+| xóa toàn bộ giỏ | 200 | 200,204 | Đạt |
+| giỏ rỗng sau khi xóa toàn bộ | - | đúng dữ liệu | Đạt |
 
 ## Còn lại cần kiểm thử
 

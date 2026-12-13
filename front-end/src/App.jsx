@@ -20,6 +20,8 @@ import Checkout from './pages/cart/Checkout';
 import Orders from './pages/orders/Orders';
 import OrderDetails from './pages/orders/OrderDetails';
 import OrderSuccess from './pages/orders/OrderSuccess';
+import PaymentGateway from './pages/payments/PaymentGateway';
+import PaymentResult from './pages/payments/PaymentResult';
 import InfoPage from './pages/info/InfoPage';
 import ForgotPassword from './pages/auth/ForgotPassword';
 import ResetPassword from './pages/auth/ResetPassword';
@@ -84,6 +86,8 @@ const App = () => (
                   <Route path="cart" element={guard(<Cart />, customer)} />
                   <Route path="checkout" element={guard(<Checkout />, customer)} />
                   <Route path="order-success/:id" element={guard(<OrderSuccess />, customer)} />
+                  <Route path="payment-gateway/:orderId" element={guard(<PaymentGateway />, customer)} />
+                  <Route path="payment-result" element={guard(<PaymentResult />, customer)} />
                   <Route path="orders" element={guard(<Orders />, customer)} />
                   <Route path="orders/:id" element={guard(<OrderDetails />, [...customer, ...staff])} />
                   <Route path="management" element={guard(<Dashboard />, staff)} />

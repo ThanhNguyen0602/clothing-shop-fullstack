@@ -6,12 +6,17 @@ import { useCart } from '../../hooks/useCart';
 import api, { apiError, imageSrc } from '../../utils/axiosClient';
 import { money, shippingFee, PAYMENT_METHOD } from '../../utils/format';
 import { useSettings } from '../../hooks/useSettings';
+import { readCheckoutSelection, pickCheckoutItems, clearCheckoutSelection } from '../../utils/checkoutSelection';
 
 const PHONE = /^0\d{9,10}$/;
 
 const Checkout = () => {
   const { user } = useAuth();
-  const { items, subtotal, refreshCart } = useCart();
+  const { items: cartItems, refreshCart } = useCart();
+  // Chỉ thanh toán các dòng đã chọn ở trang giỏ hàng.
+  const [selection] = useState(readCheckoutSelection);
+  const items = pickCheckoutItems(cartItems, selection);
+  const subtotal = items.reduce((sum, item) => sum + Number(item.unit_price) * Number(item.quantity), 0);
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [addresses, setAddresses] = useState([]);
@@ -46,9 +51,9 @@ const Checkout = () => {
       api.get('addresses').then(response => response.data.data || []).catch(() => []),
       // Chỉ hiện phương thức thanh toán Admin đang bật.
       api.get('checkout/options').then(response => response.data.data?.payment_methods || []).catch(() => null),
-    ]).then(([cartItems, saved, payments]) => {
+    ]).then(([loadedItems, saved, payments]) => {
       // Giỏ trống thì không có gì để thanh toán.
-      if (!cartItems.length) {
+      if (!loadedItems.length) {
         navigate('/cart', { replace: true });
         return;
       }
@@ -105,9 +110,26 @@ const Checkout = () => {
     setBusy(true);
     setError('');
     try {
-      const response = await api.post('orders', { ...form, ...(coupon ? { coupon_code: coupon.code } : {}) });
+      const response = await api.post('orders', {
+        ...form,
+        cart_item_ids: items.map(item => Number(item.id)),
+        ...(coupon ? { coupon_code: coupon.code } : {}),
+      });
+      clearCheckoutSelection();
       await refreshCart();
-      navigate(`/order-success/${response.data.data.id}`, { replace: true });
+      const order = response.data.data;
+      // Thanh toán online: tạo phiên và chuyển thẳng sang cổng TV Pay mô phỏng.
+      if (order.payment_method === 'simulated') {
+        try {
+          const session = await api.post(`orders/${order.id}/payments`, {});
+          const code = encodeURIComponent(session.data.data.transaction_code);
+          navigate(`/payment-gateway/${order.id}?code=${code}`, { replace: true });
+          return;
+        } catch {
+          // Không mở được cổng (ví dụ đang tắt): về trang cảm ơn, khách thanh toán lại sau.
+        }
+      }
+      navigate(`/order-success/${order.id}`, { replace: true });
     } catch (err) {
       setError(apiError(err));
       setBusy(false);

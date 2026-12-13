@@ -30,7 +30,7 @@
 | 15      | Admin: danh sách, tìm kiếm, lọc, xem chi tiết người dùng; khóa/mở khóa, đổi vai trò, tạo Manager                                                                                  | Đã kiểm thử API và giao diện                     |
 | 16      | Thanh toán online mô phỏng (Customer tạo phiên, Manager/Admin đóng vai cổng), đánh giá của tôi, kiểm duyệt bắt buộc lý do                                                          | Đã kiểm thử API và giao diện                     |
 | 17      | Dashboard thống kê (doanh thu, trạng thái đơn, bán chạy, tồn kho thấp); Admin cấu hình phí giao hàng và bật/tắt phương thức thanh toán                                              | Đã kiểm thử API và giao diện                     |
-| 18      | ESLint (`npm run lint`, 0 lỗi 0 cảnh báo), kiểm thử API tự động (`npm run test:api`, 97 ca), bộ Postman, checklist kiểm thử | Hoàn thành                                       |
+| 18      | ESLint (`npm run lint`, 0 lỗi 0 cảnh báo), kiểm thử API tự động (`npm run test:api`, 123 ca), bộ Postman, checklist kiểm thử | Hoàn thành                                       |
 | 19      | Demo trên máy cá nhân với MySQL Workbench (docs/demo-local.md); cấu hình deploy cloud để sẵn (docs/deployment.md)                                                                | Chạy trên máy, không deploy                      |
 | 20      | Dọn source, kiểm tra responsive (390px, 768px), file SQL đầy đủ, danh mục nộp bài (docs/nop-bai.md), video demo tự động | Hoàn thành |
 | Mở rộng | Giao diện TV Studio; biến thể màu/size, upload ảnh, sổ địa chỉ, đổi mật khẩu, banner; helmet, giới hạn đăng nhập (429), refresh token, quên/đặt lại mật khẩu; mã giảm giá; yêu cầu hủy có duyệt; giao thất bại, trả hàng/hoàn tiền; ghi chú nội bộ; mua lại, in hóa đơn; Admin đặt lại mật khẩu, nhật ký hệ thống, chế độ bảo trì | Đã kiểm thử API và các trang chính               |
@@ -99,7 +99,7 @@
 6. Kiểm thử (Buổi 18), tại thư mục gốc:
 
    ```bash
-   npm test         # 97 ca kiểm thử API + test front-end; cần server đang chạy và đã seed:demo
+   npm test         # 123 ca kiểm thử API + test front-end; cần server đang chạy và đã seed:demo
    npm run lint     # ESLint front-end
    npm run build    # build front-end
    ```
@@ -107,9 +107,11 @@
 
 ### Thanh toán online mô phỏng
 
-Customer chọn "Thanh toán online (mô phỏng)" khi đặt hàng, rồi bấm "Thanh toán ngay" ở trang chi tiết đơn để tạo phiên.
-Manager/Admin mở cùng đơn (`/orders/:id`) và đóng vai cổng thanh toán: bấm "Thành công" hoặc "Thất bại".
-Khách không tự xác nhận đã thanh toán. Chỉ bật khi `ENABLE_MOCK_PAYMENT=true` và không chạy ở `NODE_ENV=production`.
+Customer chọn "Thanh toán online (mô phỏng)" khi đặt hàng và được chuyển thẳng sang cổng **TV Pay** (`/payment-gateway/:id`),
+bấm "Xác nhận thanh toán" hoặc "Hủy thanh toán". Cổng trả kết quả kèm chữ ký HMAC; trang `/payment-result` gửi về
+`GET /api/payments/callback`, server xác minh chữ ký rồi mới cập nhật trạng thái thanh toán và đơn hàng.
+Khách bỏ dở thì vào chi tiết đơn bấm "Tiếp tục thanh toán"; Manager/Admin vẫn có thể đóng vai cổng ("Thành công"/"Thất bại").
+Chỉ bật khi `ENABLE_MOCK_PAYMENT=true` và không chạy ở `NODE_ENV=production`. Khóa ký: `PAYMENT_GATEWAY_SECRET` (bỏ trống = dùng `JWT_SECRET`).
 
    Lần đầu sau khi cập nhật giao diện TV Studio phải chạy lại `npm install --prefix backend`
    (thêm `multer`) và `npm install --prefix front-end` (thêm `bootstrap`, `react-bootstrap`).
