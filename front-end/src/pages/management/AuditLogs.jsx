@@ -8,6 +8,7 @@ const ACTIONS = {
   CREATE_USER: 'Tạo tài khoản', CHANGE_ROLE: 'Đổi vai trò', LOCK_USER: 'Khoá tài khoản',
   UNLOCK_USER: 'Mở khoá tài khoản', RESET_PASSWORD: 'Đặt lại mật khẩu', UPDATE_SETTINGS: 'Cập nhật cấu hình',
   CREATE_COUPON: 'Tạo mã giảm giá', UPDATE_COUPON: 'Sửa mã giảm giá', DELETE_COUPON: 'Xoá mã giảm giá',
+  RESTOCK_PRODUCT: 'Nhập kho sản phẩm',
 };
 
 const values = data => (data ? Object.entries(typeof data === 'string' ? JSON.parse(data) : data)

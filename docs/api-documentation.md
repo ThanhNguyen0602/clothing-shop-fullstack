@@ -73,6 +73,7 @@ Ký hiệu quyền: **Công khai**, **Đăng nhập** (mọi vai trò), **C** = 
 | DELETE | `/products/:id/variants/:variantId` | M, A | Xóa biến thể |
 | GET | `/management/products` | M, A | Danh sách quản lý (gồm sản phẩm ẩn) |
 | GET | `/management/products/:id` | M, A | Chi tiết quản lý |
+| POST | `/management/products/:id/restock` | M, A | Nhập thêm hàng. Body `{ quantity: 1..100000, variant_id? }`; sản phẩm có biến thể bắt buộc `variant_id` (biến thể ACTIVE), tồn kho sản phẩm được đồng bộ lại. Ghi nhật ký `RESTOCK_PRODUCT` |
 | GET | `/management/categories` | M, A | Danh mục quản lý |
 
 **Tham số `GET /products`** (Buổi 05, 11). Tham số lạ trả 400.
@@ -136,7 +137,7 @@ SIMULATED: đặt hàng → PENDING_PAYMENT/unpaid → Customer tạo phiên PEN
 | PATCH | `/management/orders/:id/cancel-request` | M, A | `{ action: "approve" \| "reject", note? }` |
 | PATCH | `/management/orders/:id/refund` | M, A | `{ action: "approve" \| "reject", note? }`; duyệt trả hàng thì hoàn kho |
 | PATCH | `/management/orders/:id/note` | M, A | `{ internal_note }`; chỉ nhân viên thấy |
-| GET | `/management/dashboard` | M, A | Query `period=day\|month\|year` (mặc định `day`). Tổng đơn, doanh thu, số sản phẩm đã bán, đơn theo trạng thái, bán chạy, sắp hết hàng, hết hàng (`out_of_stock_items`), `revenue_series` (doanh thu đơn hoàn thành theo kỳ: 30 ngày, 12 tháng hoặc các năm) |
+| GET | `/management/dashboard` | M, A | Query `period=day\|month\|year` (mặc định `day`). Tổng đơn, doanh thu, số sản phẩm đã bán, đơn theo trạng thái, bán chạy, sắp hết hàng (tồn 1..5), hết hàng (`out_of_stock_items`, kèm `has_variants` và `variants` ACTIVE), `revenue_series` (doanh thu đơn hoàn thành theo kỳ: 30 ngày, 12 tháng hoặc các năm) |
 
 ## Đánh giá (Buổi 07, 10, 16)
 

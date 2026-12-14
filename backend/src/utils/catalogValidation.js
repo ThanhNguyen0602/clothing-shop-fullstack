@@ -167,6 +167,24 @@ const variantBody = (body) => {
   };
 };
 
+// Nhap them hang tu dashboard: { quantity, variant_id } (variant_id bat buoc neu san pham co bien the).
+const MAX_RESTOCK = 100000;
+
+const restockBody = (body) => {
+  object(body, ["quantity", "variant_id"], ["quantity"]);
+
+  const quantity = intValue(body.quantity, "Số lượng nhập");
+
+  if (quantity < 1 || quantity > MAX_RESTOCK) {
+    fail(400, `Số lượng nhập phải từ 1 đến ${MAX_RESTOCK}`);
+  }
+
+  const variantId = body.variant_id === undefined || body.variant_id === null
+    || body.variant_id === "" ? null : parseId(body.variant_id);
+
+  return { quantity, variant_id: variantId };
+};
+
 const statusBody = (body) => {
   object(body, ["status"], ["status"]);
 
@@ -222,5 +240,5 @@ const categoryFormBody = (body) => {
   };
 };
 
-module.exports = { categoryBody, productBody, variantBody, statusBody,
+module.exports = { categoryBody, productBody, variantBody, statusBody, restockBody,
   productFormBody, categoryFormBody };

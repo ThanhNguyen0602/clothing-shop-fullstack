@@ -1,7 +1,7 @@
 const fs = require("fs");
 const service = require("../services/productService");
 const productSearch = require("../services/productSearchService");
-const { productBody, productFormBody, variantBody, statusBody } =
+const { productBody, productFormBody, variantBody, statusBody, restockBody } =
   require("../utils/catalogValidation");
 const { parseId } = require("../utils/catalogHelpers");
 const { parseProductQuery } = require("../utils/productQuery");
@@ -99,6 +99,14 @@ const removeVariant = async (req, res) => {
   res.json({ success: true, data: present.product(data) });
 };
 
+// POST /api/management/products/:id/restock { quantity, variant_id? }
+const restock = async (req, res) => {
+  const data = await service.restock(parseId(req.params.id), restockBody(req.body),
+    { id: req.user.id, ip: req.ip });
+
+  res.json({ success: true, data: present.product(data) });
+};
+
 module.exports = { listPublic, listManagement, detail,
   detailManagement, create, update, changeStatus, remove,
-  addVariant, updateVariant, removeVariant };
+  addVariant, updateVariant, removeVariant, restock };
