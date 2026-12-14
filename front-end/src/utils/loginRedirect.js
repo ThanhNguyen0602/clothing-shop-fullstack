@@ -3,7 +3,11 @@
 export const getLoginDestination = (role, from) => {
   if (["admin", "manager"].includes(role)) return "/management";
 
-  const internal = typeof from === "string" && from.startsWith("/") && !from.startsWith("//") && !from.includes("\\");
+  const internal =
+    typeof from === "string" &&
+    from.startsWith("/") &&
+    !from.startsWith("//") &&
+    !from.includes("\\");
   const staffOnly = internal && /^\/management(\/|$)/.test(from);
 
   return internal && !staffOnly ? from : "/";
