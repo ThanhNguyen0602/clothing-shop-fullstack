@@ -12,5 +12,6 @@ router.get("/dashboard", asyncRoute(dashboard.stats));
 router.get("/categories", asyncRoute(categories.listManagement));
 router.get("/products", asyncRoute(products.listManagement));
 router.get("/products/:id", asyncRoute(products.detailManagement));
+router.post("/products/:id/restock", asyncRoute(products.restock));
 
 module.exports = router;

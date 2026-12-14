@@ -3,6 +3,7 @@ const brands = require("../models/brandModel");
 const products = require("../models/productModel");
 const variants = require("../models/variantModel");
 const images = require("../models/productImageModel");
+const admin = require("../models/adminModel");
 const fs = require("fs");
 const imageService = require("./productImageService");
 const { removeUnusedFiles } = imageService;
@@ -163,5 +164,44 @@ const saveForm = async (data, id = null, file = null) => {
   return products.find(productId, true);
 };
 
+// Nhap them hang (dashboard). Khoa san pham truoc roi moi den bien the (cung thu tu dat hang).
+// San pham co bien the: cong vao bien the ACTIVE roi dong bo tong ton kho san pham.
+const restock = (productId, { quantity, variant_id: variantId }, actor) =>
+  withTransaction(async (db) => {
+    const [product] = await db.execute(
+      "SELECT id, sku, stock_quantity FROM products WHERE id = ? FOR UPDATE", [productId]);
+
+    if (!product[0]) fail(404, "Không tìm thấy sản phẩm");
+
+    const all = await variants.listByProduct(db, productId);
+    let target = null;
+
+    if (all.length) {
+      if (variantId === null) fail(400, "Sản phẩm có biến thể: hãy chọn biến thể cần nhập");
+
+      target = await variants.lock(db, variantId);
+
+      if (!target || target.product_id !== productId) fail(404, "Không tìm thấy biến thể");
+      if (target.status !== "ACTIVE") fail(409, "Biến thể đang ngừng bán, không thể nhập thêm");
+
+      await variants.restore(db, variantId, quantity);
+      await variants.syncProductStock(db, productId);
+    } else {
+      if (variantId !== null) fail(400, "Sản phẩm không có biến thể");
+      if (product[0].stock_quantity > 2147483647 - quantity) fail(409, "Tồn kho vượt giới hạn");
+
+      await db.execute("UPDATE products SET stock_quantity = stock_quantity + ? WHERE id = ?",
+        [quantity, productId]);
+    }
+
+    const before = target ? target.stock_quantity : product[0].stock_quantity;
+
+    await admin.audit(db, actor, "RESTOCK_PRODUCT", "PRODUCT", productId,
+      { stock: before }, { stock: before + quantity, quantity,
+        variant: target ? variants.label(target) : null });
+
+    return products.find(productId, true, db);
+  });
+
 module.exports = { listPublic, listManagement, detail, save, saveForm, changeStatus,
-  addVariant, updateVariant, removeVariant };
+  addVariant, updateVariant, removeVariant, restock };
