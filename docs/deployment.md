@@ -8,7 +8,7 @@ Các bước dưới đây dùng chung cho mọi nhà cung cấp; tên nút bấ
 ## 1. Database MySQL
 
 1. Tạo dịch vụ MySQL 8 (ví dụ Aiven, Railway, TiDB Cloud). Ghi lại host, port, user, password.
-2. Từ máy cá nhân, chạy schema và migration lên database mới:
+2. Từ máy cá nhân, chạy schema lên database mới (một file, đủ 26 bảng):
    ```bash
    mysql -h <host> -P <port> -u <user> -p --ssl-mode=REQUIRED < backend/database/schema.sql
    ```
@@ -16,7 +16,6 @@ Các bước dưới đây dùng chung cho mọi nhà cung cấp; tên nút bấ
    sửa hai dòng đầu file thành tên database họ cấp (ví dụ `defaultdb`) rồi đặt `DB_NAME` tương ứng.
 3. Tạo file `backend/.env` trỏ tới database cloud (xem bảng biến môi trường bên dưới), rồi trong thư mục `backend`:
    ```bash
-   npm run migrate
    npm run seed:demo -- --yes   # dữ liệu demo: 20 sản phẩm, 5 tài khoản mẫu, 11 đơn
    ```
    Seeder bị chặn khi `NODE_ENV=production`, nên chạy từ máy cá nhân trước khi bật production.
@@ -43,7 +42,6 @@ Biến môi trường:
 | `JWT_SECRET` | Chuỗi ngẫu nhiên 64 ký tự: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
 | `FRONTEND_URL` | URL Vercel, ví dụ `https://tv-studio.vercel.app` (nhiều URL cách nhau dấu phẩy) |
 | `TRUST_PROXY` | `1` (chạy sau proxy của nhà cung cấp, để giới hạn đăng nhập đọc đúng IP) |
-| `PUBLIC_API_ORIGIN` | URL back-end, ví dụ `https://tv-studio-api.onrender.com` (để link ảnh upload đúng) |
 | `NODE_ENV` | `production` |
 | `ENABLE_MOCK_PAYMENT` | Xem mục 4 |
 

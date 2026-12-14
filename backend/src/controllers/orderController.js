@@ -10,7 +10,7 @@ const create = async (req, res) => {
   res.status(201).json({ success: true, message: "Đặt hàng thành công", data });
 };
 
-// Trang "Đơn hàng của tôi" doc data la MANG va tu loc theo tab, nen mac dinh tra toi da 100 don.
+// Trang "Đơn hàng của tôi" tai tung trang (?page=&limit=20); nut "Xem them" doc pagination.has_next.
 const mine = async (req, res) => {
   const { page, limit } = v.page(req.query, [], { limit: 100, max: 100 });
   const result = await service.list(req.user.id, page, limit);

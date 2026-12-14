@@ -48,9 +48,10 @@ const checkFiles = async (files) => {
   }
 };
 
-const urlOf = (file, origin) => (file ? `${origin}/uploads/banners/${file.filename}` : null);
+// Duong dan tuong doi; front-end (imageSrc) tu ghep domain backend.
+const urlOf = (file) => (file ? `/uploads/banners/${file.filename}` : null);
 
-const create = async (data, files, origin) => {
+const create = async (data, files) => {
   try {
     const uploaded = uploadedFiles(files);
 
@@ -60,8 +61,8 @@ const create = async (data, files, origin) => {
 
     return await withTransaction(async (db) => {
       const id = await model.insert(db, data, {
-        image_desktop: urlOf(uploaded.image_desktop, origin),
-        image_mobile: urlOf(uploaded.image_mobile, origin)
+        image_desktop: urlOf(uploaded.image_desktop),
+        image_mobile: urlOf(uploaded.image_mobile)
       });
 
       return present(await model.find(db, id));
@@ -73,7 +74,7 @@ const create = async (data, files, origin) => {
 };
 
 // Anh moi (neu co) thay anh cu; anh cu chi bi xoa sau khi luu thanh cong.
-const update = async (id, data, files, origin) => {
+const update = async (id, data, files) => {
   let replaced = [];
   let result;
 
@@ -87,8 +88,8 @@ const update = async (id, data, files, origin) => {
 
       const uploaded = uploadedFiles(files);
       const images = {
-        image_desktop: urlOf(uploaded.image_desktop, origin) ?? current.image_desktop,
-        image_mobile: urlOf(uploaded.image_mobile, origin) ?? current.image_mobile
+        image_desktop: urlOf(uploaded.image_desktop) ?? current.image_desktop,
+        image_mobile: urlOf(uploaded.image_mobile) ?? current.image_mobile
       };
 
       replaced = ["image_desktop", "image_mobile"]

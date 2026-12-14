@@ -1,5 +1,6 @@
 const model = require("../models/orderWorkflowModel");
 const payments = require("../models/paymentModel");
+const pool = require("../config/database");
 const withTransaction = require("../utils/withTransaction");
 const { fail } = require("../utils/catalogHelpers");
 
@@ -201,5 +202,29 @@ const saveNote = (id, note) => withTransaction(async (db) => {
   return { id, internal_note: note };
 });
 
+// Tu huy don thanh toan online qua han de tra hang ve kho (server.js goi dinh ky).
+// Moi don mot transaction rieng: mot don loi khong chan cac don con lai.
+const expireUnpaid = async (minutes = 30) => {
+  let count = 0;
+
+  for (const id of await model.staleUnpaid(pool, minutes)) {
+    try {
+      await withTransaction(async (db) => {
+        const order = await model.lock(db, id);
+
+        // Kiem tra lai sau khi khoa: khach hoac Manager co the vua thanh toan xong.
+        if (order?.order_status !== "PENDING_PAYMENT" || order.payment_status === "PAID") return;
+
+        await doCancel(db, order, null, `Tự hủy: quá ${minutes} phút chưa thanh toán`);
+        count += 1;
+      });
+    } catch (error) {
+      console.error(`Không tự hủy được đơn #${id}:`, error.message);
+    }
+  }
+
+  return count;
+};
+
 module.exports = { list, detail, change, cancel, reviewCancel, requestRefund, reviewRefund,
-  saveNote };
+  saveNote, expireUnpaid };

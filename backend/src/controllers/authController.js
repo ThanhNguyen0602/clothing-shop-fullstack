@@ -10,6 +10,9 @@ const tokens = require("../models/authTokenModel");
 const ACCESS_SECONDS = 3600;
 const REFRESH_SECONDS = 7 * 24 * 3600;
 const RESET_SECONDS = 30 * 60;
+// Hash gia (cung cost 12 voi hash that): email khong ton tai van ton thoi gian bcrypt nhu
+// email co that, nen khong do duoc email da dang ky qua thoi gian phan hoi cua /auth/login.
+const DUMMY_HASH = bcrypt.hashSync(randomBytes(16).toString("hex"), 12);
 
 const secret = () => {
   const value = process.env.JWT_SECRET;
@@ -74,8 +77,8 @@ const login = async (req, res, next) => {
 
     const user = await users.findForLogin(
       req.body.email.trim().toLowerCase());
-    const matches = user && await bcrypt.compare(
-      req.body.password, user.password_hash);
+    const matches = await bcrypt.compare(req.body.password,
+      user?.password_hash ?? DUMMY_HASH) && Boolean(user);
 
     if (!matches) {
       return res.status(401).json({ success: false,

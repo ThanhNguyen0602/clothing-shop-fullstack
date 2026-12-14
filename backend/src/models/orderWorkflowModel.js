@@ -101,20 +101,43 @@ const items = async (db, id) => {
   return rows;
 };
 
+const cannotRestore = () => Object.assign(new Error("Kho không thể nhận số lượng hoàn"),
+  { statusCode: 409 });
+
+// Khoa san pham truoc roi moi den bien the (cung thu tu luc dat hang, tranh deadlock).
 const restore = async (db, productId, quantity, variantId = null) => {
   const [rows] = await db.execute(`SELECT stock_quantity FROM products
     WHERE id = ? FOR UPDATE`, [productId]);
 
-  if (!rows[0] || rows[0].stock_quantity > 2147483647 - quantity) {
-    const error = new Error("Kho không thể nhận số lượng hoàn");
-    error.statusCode = 409;
-    throw error;
+  if (!rows[0]) throw cannotRestore();
+
+  // Co bien the: cong vao bien the roi tinh lai tong (chi bien the ACTIVE), de ton kho san pham
+  // khop voi so khach that su chon mua duoc, ke ca khi bien the da ngung ban.
+  if (variantId) {
+    await variants.restore(db, variantId, quantity);
+    await variants.syncProductStock(db, productId);
+
+    return;
   }
+
+  if (rows[0].stock_quantity > 2147483647 - quantity) throw cannotRestore();
 
   await db.execute(`UPDATE products SET stock_quantity = stock_quantity + ?
     WHERE id = ?`, [quantity, productId]);
+};
 
-  if (variantId) await variants.restore(db, variantId, quantity);
+// Don online qua han: tao truoc `minutes` phut, chua tra tien, va khong co phien thanh toan
+// PENDING nao moi tao trong `minutes` phut gan day (khach dang o trang cong thanh toan).
+const staleUnpaid = async (db, minutes) => {
+  const [rows] = await db.execute(`SELECT o.id FROM orders o
+    WHERE o.order_status = 'PENDING_PAYMENT'
+      AND o.payment_status IN ('UNPAID', 'FAILED')
+      AND o.created_at < NOW() - INTERVAL ? MINUTE
+      AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.order_id = o.id
+        AND p.status = 'PENDING' AND p.created_at > NOW() - INTERVAL ? MINUTE)
+    ORDER BY o.id LIMIT 50`, [String(minutes), String(minutes)]);
+
+  return rows.map((row) => row.id);
 };
 
 const cancelAttempts = async (db, id) => {
@@ -135,4 +158,4 @@ const setInternalNote = async (db, id, note) => {
 };
 
 module.exports = { lock, list, detail, change, history,
-  items, restore, cancelAttempts, setCancelRequest, setInternalNote };
+  items, restore, cancelAttempts, setCancelRequest, setInternalNote, staleUnpaid };

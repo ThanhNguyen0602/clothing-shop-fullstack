@@ -1,21 +1,28 @@
--- Schema day du 25 bang (buoi 02, them banners va auth_tokens). Yeu cau MySQL 8.0.16+ de CHECK duoc thuc thi.
--- Lenh tao bang dung IF NOT EXISTS: chi tao bang con thieu, khong sua bang cu.
--- Khong chay DROP DATABASE.
+-- =====================================================================
+-- CSDL TV Studio (clothing_shop_db): 26 bảng + 3 vai trò.
+-- Chạy toàn bộ file trong MySQL Workbench / phpMyAdmin.
+-- LƯU Ý: file XÓA database clothing_shop_db cũ (nếu có) rồi tạo lại từ đầu.
+-- Sau đó nạp dữ liệu demo (thư mục backend): npm run seed:demo -- --yes
+-- Yêu cầu MySQL 8.0.16+ hoặc MariaDB 10.4+ (XAMPP).
+-- =====================================================================
 
-CREATE DATABASE IF NOT EXISTS clothing_shop_db
+SET NAMES utf8mb4;
+
+DROP DATABASE IF EXISTS clothing_shop_db;
+CREATE DATABASE clothing_shop_db
   CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE clothing_shop_db;
 
 -- 1. Nguoi dung va dia chi
 
-CREATE TABLE IF NOT EXISTS roles (
+CREATE TABLE roles (
   id INT AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(50) NOT NULL UNIQUE,
   description VARCHAR(255) NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS users (
+CREATE TABLE users (
   id INT AUTO_INCREMENT PRIMARY KEY,
   role_id INT NOT NULL,
   full_name VARCHAR(100) NOT NULL,
@@ -29,7 +36,7 @@ CREATE TABLE IF NOT EXISTS users (
   FOREIGN KEY (role_id) REFERENCES roles(id)
 ) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS addresses (
+CREATE TABLE addresses (
   id INT AUTO_INCREMENT PRIMARY KEY,
   user_id INT NOT NULL,
   recipient_name VARCHAR(100) NOT NULL,
@@ -46,7 +53,7 @@ CREATE TABLE IF NOT EXISTS addresses (
 
 -- 2. Danh muc va san pham
 
-CREATE TABLE IF NOT EXISTS categories (
+CREATE TABLE categories (
   id INT AUTO_INCREMENT PRIMARY KEY,
   parent_id INT NULL,
   name VARCHAR(100) NOT NULL,
@@ -59,7 +66,7 @@ CREATE TABLE IF NOT EXISTS categories (
   FOREIGN KEY (parent_id) REFERENCES categories(id)
 ) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS brands (
+CREATE TABLE brands (
   id INT AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(100) NOT NULL UNIQUE,
   description TEXT NULL,
@@ -67,7 +74,7 @@ CREATE TABLE IF NOT EXISTS brands (
   status ENUM('ACTIVE', 'INACTIVE') NOT NULL DEFAULT 'ACTIVE'
 ) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS products (
+CREATE TABLE products (
   id INT AUTO_INCREMENT PRIMARY KEY,
   category_id INT NOT NULL,
   brand_id INT NULL,
@@ -90,7 +97,7 @@ CREATE TABLE IF NOT EXISTS products (
   CONSTRAINT chk_products_3 CHECK (stock_quantity >= 0)
 ) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS product_images (
+CREATE TABLE product_images (
   id INT AUTO_INCREMENT PRIMARY KEY,
   product_id INT NOT NULL,
   image_url VARCHAR(500) NOT NULL,
@@ -99,9 +106,27 @@ CREATE TABLE IF NOT EXISTS product_images (
   FOREIGN KEY (product_id) REFERENCES products(id)
 ) ENGINE=InnoDB;
 
+-- Bien the mau/size. San pham co bien the: products.stock_quantity = tong ton kho bien the ACTIVE.
+CREATE TABLE product_variants (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  product_id INT NOT NULL,
+  sku VARCHAR(60) NULL UNIQUE,
+  color VARCHAR(50) NOT NULL,
+  size VARCHAR(20) NOT NULL,
+  price_adjustment DECIMAL(15,2) NOT NULL DEFAULT 0,
+  stock_quantity INT NOT NULL DEFAULT 0,
+  status ENUM('ACTIVE', 'INACTIVE') NOT NULL DEFAULT 'ACTIVE',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_variant (product_id, color, size),
+  FOREIGN KEY (product_id) REFERENCES products(id),
+  CONSTRAINT chk_variants_1 CHECK (price_adjustment >= 0),
+  CONSTRAINT chk_variants_2 CHECK (stock_quantity >= 0)
+) ENGINE=InnoDB;
+
 -- 3. Gio hang
 
-CREATE TABLE IF NOT EXISTS carts (
+CREATE TABLE carts (
   id INT AUTO_INCREMENT PRIMARY KEY,
   user_id INT NOT NULL UNIQUE,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -109,21 +134,25 @@ CREATE TABLE IF NOT EXISTS carts (
   FOREIGN KEY (user_id) REFERENCES users(id)
 ) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS cart_items (
+CREATE TABLE cart_items (
   id INT AUTO_INCREMENT PRIMARY KEY,
   cart_id INT NOT NULL,
   product_id INT NOT NULL,
+  variant_id INT NULL,
   quantity INT NOT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  UNIQUE KEY uq_cart_item (cart_id, product_id),
+  -- NULL khong trung nhau trong UNIQUE, nen dung cot sinh 0 thay cho "khong co bien the".
+  variant_key INT AS (IFNULL(variant_id, 0)) STORED,
+  UNIQUE KEY uq_cart_item_variant (cart_id, product_id, variant_key),
   FOREIGN KEY (cart_id) REFERENCES carts(id),
   FOREIGN KEY (product_id) REFERENCES products(id),
+  CONSTRAINT fk_cart_items_variant FOREIGN KEY (variant_id) REFERENCES product_variants(id),
   CONSTRAINT chk_cart_items_1 CHECK (quantity > 0)
 ) ENGINE=InnoDB;
 
 -- 4. Du lieu nen cho dat hang
 
-CREATE TABLE IF NOT EXISTS shipping_methods (
+CREATE TABLE shipping_methods (
   id INT AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(100) NOT NULL,
   description TEXT NULL,
@@ -133,7 +162,7 @@ CREATE TABLE IF NOT EXISTS shipping_methods (
   CONSTRAINT chk_shipping_methods_1 CHECK (base_fee >= 0)
 ) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS payment_methods (
+CREATE TABLE payment_methods (
   id INT AUTO_INCREMENT PRIMARY KEY,
   code VARCHAR(50) NOT NULL UNIQUE,
   name VARCHAR(100) NOT NULL,
@@ -141,7 +170,7 @@ CREATE TABLE IF NOT EXISTS payment_methods (
   status ENUM('ACTIVE', 'INACTIVE') NOT NULL DEFAULT 'ACTIVE'
 ) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS coupons (
+CREATE TABLE coupons (
   id INT AUTO_INCREMENT PRIMARY KEY,
   code VARCHAR(50) NOT NULL UNIQUE,
   description TEXT NULL,
@@ -162,7 +191,7 @@ CREATE TABLE IF NOT EXISTS coupons (
 
 -- 5. Don hang va thanh toan
 
-CREATE TABLE IF NOT EXISTS orders (
+CREATE TABLE orders (
   id INT AUTO_INCREMENT PRIMARY KEY,
   order_code VARCHAR(50) NOT NULL UNIQUE,
   user_id INT NOT NULL,
@@ -199,22 +228,25 @@ CREATE TABLE IF NOT EXISTS orders (
     'DELIVERY_FAILED', 'REFUND_REQUESTED', 'REFUNDED'))
 ) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS order_items (
+CREATE TABLE order_items (
   id INT AUTO_INCREMENT PRIMARY KEY,
   order_id INT NOT NULL,
   product_id INT NOT NULL,
+  variant_id INT NULL,
   product_name VARCHAR(255) NOT NULL,
+  variant_label VARCHAR(100) NULL,
   unit_price DECIMAL(15,2) NOT NULL,
   quantity INT NOT NULL,
   total_price DECIMAL(15,2) NOT NULL,
   FOREIGN KEY (order_id) REFERENCES orders(id),
   FOREIGN KEY (product_id) REFERENCES products(id),
+  CONSTRAINT fk_order_items_variant FOREIGN KEY (variant_id) REFERENCES product_variants(id),
   CONSTRAINT chk_order_items_1 CHECK (unit_price >= 0),
   CONSTRAINT chk_order_items_2 CHECK (quantity > 0),
   CONSTRAINT chk_order_items_3 CHECK (total_price >= 0)
 ) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS order_status_histories (
+CREATE TABLE order_status_histories (
   id INT AUTO_INCREMENT PRIMARY KEY,
   order_id INT NOT NULL,
   old_status VARCHAR(30) NULL,
@@ -226,7 +258,7 @@ CREATE TABLE IF NOT EXISTS order_status_histories (
   FOREIGN KEY (changed_by) REFERENCES users(id)
 ) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS payments (
+CREATE TABLE payments (
   id INT AUTO_INCREMENT PRIMARY KEY,
   order_id INT NOT NULL,
   payment_method_id INT NOT NULL,
@@ -243,7 +275,7 @@ CREATE TABLE IF NOT EXISTS payments (
 
 -- 6. Danh gia va binh luan
 
-CREATE TABLE IF NOT EXISTS reviews (
+CREATE TABLE reviews (
   id INT AUTO_INCREMENT PRIMARY KEY,
   user_id INT NOT NULL,
   product_id INT NOT NULL,
@@ -261,7 +293,7 @@ CREATE TABLE IF NOT EXISTS reviews (
   CONSTRAINT chk_reviews_1 CHECK (rating BETWEEN 1 AND 5)
 ) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS review_images (
+CREATE TABLE review_images (
   id INT AUTO_INCREMENT PRIMARY KEY,
   review_id INT NOT NULL,
   image_url VARCHAR(500) NOT NULL,
@@ -269,7 +301,7 @@ CREATE TABLE IF NOT EXISTS review_images (
   FOREIGN KEY (review_id) REFERENCES reviews(id)
 ) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS comments (
+CREATE TABLE comments (
   id INT AUTO_INCREMENT PRIMARY KEY,
   review_id INT NOT NULL,
   user_id INT NOT NULL,
@@ -284,7 +316,7 @@ CREATE TABLE IF NOT EXISTS comments (
 
 -- 7. Khuyen mai va he thong
 
-CREATE TABLE IF NOT EXISTS coupon_usages (
+CREATE TABLE coupon_usages (
   id INT AUTO_INCREMENT PRIMARY KEY,
   coupon_id INT NOT NULL,
   user_id INT NOT NULL,
@@ -297,7 +329,7 @@ CREATE TABLE IF NOT EXISTS coupon_usages (
   CONSTRAINT chk_coupon_usages_1 CHECK (discount_amount >= 0)
 ) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS notifications (
+CREATE TABLE notifications (
   id INT AUTO_INCREMENT PRIMARY KEY,
   user_id INT NOT NULL,
   title VARCHAR(255) NOT NULL,
@@ -309,7 +341,7 @@ CREATE TABLE IF NOT EXISTS notifications (
   FOREIGN KEY (user_id) REFERENCES users(id)
 ) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS audit_logs (
+CREATE TABLE audit_logs (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
   user_id INT NULL,
   action VARCHAR(100) NOT NULL,
@@ -322,7 +354,7 @@ CREATE TABLE IF NOT EXISTS audit_logs (
   FOREIGN KEY (user_id) REFERENCES users(id)
 ) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS system_settings (
+CREATE TABLE system_settings (
   id INT AUTO_INCREMENT PRIMARY KEY,
   setting_key VARCHAR(100) NOT NULL UNIQUE,
   setting_value TEXT NULL,
@@ -330,9 +362,9 @@ CREATE TABLE IF NOT EXISTS system_settings (
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
--- 8. Banner trang chu (front-end ManageBanners / HeroSlider). CSDL cu: chay npm run migrate.
+-- 8. Banner trang chu (front-end ManageBanners / HeroSlider)
 
-CREATE TABLE IF NOT EXISTS banners (
+CREATE TABLE banners (
   id INT AUTO_INCREMENT PRIMARY KEY,
   title VARCHAR(120) NOT NULL,
   subtitle VARCHAR(200) NULL,
@@ -354,7 +386,7 @@ CREATE TABLE IF NOT EXISTS banners (
 ) ENGINE=InnoDB;
 
 -- Token dang nhap: refresh token, token dat lai mat khau, access token da thu hoi.
-CREATE TABLE IF NOT EXISTS auth_tokens (
+CREATE TABLE auth_tokens (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
   user_id INT NULL,
   kind ENUM('REFRESH', 'RESET', 'REVOKED') NOT NULL,
@@ -366,3 +398,10 @@ CREATE TABLE IF NOT EXISTS auth_tokens (
   KEY idx_auth_tokens_exp (expires_at),
   FOREIGN KEY (user_id) REFERENCES users(id)
 ) ENGINE=InnoDB;
+
+-- 9. 3 vai tro (dang ky tai khoan can CUSTOMER). Du lieu con lai do seeder nap.
+
+INSERT INTO roles (name, description) VALUES
+('CUSTOMER', 'Khách hàng'),
+('MANAGER', 'Nhân viên quản lý'),
+('ADMIN', 'Quản trị viên');

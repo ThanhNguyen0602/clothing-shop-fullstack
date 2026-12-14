@@ -7,14 +7,14 @@
 | Yêu cầu trong kế hoạch | Ở đâu trong repo | Ghi chú |
 | --- | --- | --- |
 | Source code trên GitHub | https://github.com/ThanhNguyen0602/clothing-shop-fullstack (nhánh `main` sau khi merge) | Monorepo `backend/` + `front-end/` |
-| SQL script (`schema.sql`) | `backend/database/schema.sql` + `backend/database/migrations/` | Cấu trúc 25 bảng + bảng biến thể (26 bảng) |
-| SQL đầy đủ có dữ liệu demo | `backend/database/clothing_shop_full.sql` | Chạy một file là có DB `clothing_shop_db` sẵn dữ liệu; tương thích MySQL 8 và MariaDB (XAMPP) |
+| SQL script (`schema.sql`) | `backend/database/schema.sql` | Một file tạo lại đủ 26 bảng và 3 vai trò; MySQL 8 và MariaDB (XAMPP) |
+| SQL đầy đủ có dữ liệu demo | `schema.sql` + `npm run seed:demo -- --yes`; câu kiểm tra ở `backend/database/kiem-tra.sql` | Dữ liệu demo nạp bằng seeder (luôn khớp code). Hội đồng cần một file SQL có sẵn dữ liệu: sau khi seed chạy `mysqldump -u root -p --databases clothing_shop_db > clothing_shop_full.sql` |
 | API documentation | `docs/api-documentation.md` | Endpoint, quyền, body, mã lỗi |
 | Postman Collection | `docs/postman/clothing-shop.postman_collection.json` | 66 request, chạy thư mục "00. Đăng nhập" trước |
 | Thiết kế CSDL | `docs/database-design.md` | Sơ đồ ER, khóa ngoại, ràng buộc |
 | README hướng dẫn cài đặt | `README.md` | Cách chạy, tài khoản mẫu, trạng thái từng buổi |
 | Kiểm thử | `docs/test-checklist.md`, `npm test` (gốc) | 123 ca API + 8 test front-end + checklist giao diện |
-| Tài khoản và dữ liệu demo | `npm run seed:demo -- --yes` hoặc file SQL đầy đủ | 6 danh mục (Áo thun & Polo, Quần jeans, Hoodie & Áo khoác...), 20 sản phẩm có ảnh, 11 đơn phủ đủ trạng thái |
+| Tài khoản và dữ liệu demo | `npm run seed:demo -- --yes` | 6 danh mục (Áo thun & Polo, Quần jeans, Hoodie & Áo khoác...), 20 sản phẩm có ảnh, 11 đơn phủ đủ trạng thái |
 | URL deployment | Không áp dụng | Nhóm chọn demo trên máy (MySQL Workbench hoặc XAMPP), xem `docs/demo-local.md`; hướng dẫn deploy cloud để tham khảo ở `docs/deployment.md` |
 | Video demo (nếu hội đồng yêu cầu) | Quay theo kịch bản ở `docs/demo-local.md` | Có video ghi tự động (Playwright, khoảng 2 phút) các luồng khách hàng, Manager, Admin để tham khảo; không lưu trong repo vì dung lượng |
 
