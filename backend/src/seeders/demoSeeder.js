@@ -12,7 +12,7 @@
 // Giu nguyen: roles (chi bo sung), users ngoai danh sach mau, coupons, audit_logs, notifications.
 // Xoa va nap lai: danh muc, thuong hieu, san pham, anh, bien the, banner, phuong thuc van
 // chuyen/thanh toan, gio hang, don hang, thanh toan, danh gia, dia chi cua tai khoan mau.
-// Can tao CSDL bang database/schema.sql truoc (CSDL tao tu schema cu: chay them `npm run migrate`).
+// Can tao CSDL bang database/schema.sql truoc.
 
 const bcrypt = require("bcrypt");
 const pool = require("../config/database");
@@ -428,7 +428,7 @@ const run = async () => {
     db = await pool.getConnection();
 
     for (const table of ["product_variants", "banners"]) {
-      if (!await hasTable(db, table)) throw new Error(`Thiếu bảng ${table}: chạy database/schema.sql (CSDL cũ: "npm run migrate") trước`);
+      if (!await hasTable(db, table)) throw new Error(`Thiếu bảng ${table}: chạy database/schema.sql trước`);
     }
 
     if (!CONFIRMED) {

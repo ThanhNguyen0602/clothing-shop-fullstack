@@ -6,7 +6,6 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
-    "migrate": "node src/seeders/migrate.js",
     "seed:demo": "node src/seeders/demoSeeder.js",
     "test:api": "node tests/api-smoke.mjs"
   },

@@ -7,7 +7,7 @@
 | Yêu cầu trong kế hoạch | Ở đâu trong repo | Ghi chú |
 | --- | --- | --- |
 | Source code trên GitHub | https://github.com/ThanhNguyen0602/clothing-shop-fullstack (nhánh `main` sau khi merge) | Monorepo `backend/` + `front-end/` |
-| SQL script (`schema.sql`) | `backend/database/schema.sql` | Một file tạo đủ 26 bảng và 3 vai trò; chạy lại an toàn; MySQL 8 và MariaDB (XAMPP) |
+| SQL script (`schema.sql`) | `backend/database/schema.sql` | Một file tạo lại đủ 26 bảng và 3 vai trò; MySQL 8 và MariaDB (XAMPP) |
 | SQL đầy đủ có dữ liệu demo | `schema.sql` + `npm run seed:demo -- --yes`; câu kiểm tra ở `backend/database/kiem-tra.sql` | Dữ liệu demo nạp bằng seeder (luôn khớp code). Hội đồng cần một file SQL có sẵn dữ liệu: sau khi seed chạy `mysqldump -u root -p --databases clothing_shop_db > clothing_shop_full.sql` |
 | API documentation | `docs/api-documentation.md` | Endpoint, quyền, body, mã lỗi |
 | Postman Collection | `docs/postman/clothing-shop.postman_collection.json` | 66 request, chạy thư mục "00. Đăng nhập" trước |

@@ -1,6 +1,6 @@
 # Thiết kế cơ sở dữ liệu
 
-MySQL 8.0 (hoặc MariaDB 10.4 của XAMPP), InnoDB, `utf8mb4_unicode_ci`. Tạo bằng một file `backend/database/schema.sql`: đủ 26 bảng (đã gộp `product_variants` và các cột biến thể). CSDL tạo từ schema cũ chạy thêm `npm run migrate`.
+MySQL 8.0 (hoặc MariaDB 10.4 của XAMPP), InnoDB, `utf8mb4_unicode_ci`. Tạo bằng một file `backend/database/schema.sql`: đủ 26 bảng; file xóa database cũ rồi tạo lại từ đầu.
 
 Tài liệu này sinh từ `information_schema` của database đã chạy `schema.sql`, nên khớp với cấu trúc thật.
 
